@@ -35,11 +35,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong!' })
 })
 
-// Handle 404s
-app.use('*', (req, res) => {
-  res.status(404).json({ error: 'Route not found' })
-})
-
 // Listen on all interfaces for Elastic Beanstalk
 app.listen(port, '0.0.0.0', () => {
   console.log(`Server is running on port ${port}`)
