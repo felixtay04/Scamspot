@@ -61,16 +61,16 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { ref } from 'vue'
 
 const inputText = ref('')
 const isAnalyzing = ref(false)
-const result = ref<any>(null)
+const result = ref(null)
 const errorMessage = ref('')
 
-// API base URL
-const API_BASE_URL = 'http://localhost:3000'
+// Hard-code FastAPI URL for local dev
+const API_BASE_URL = 'http://127.0.0.1:8000'
 
 const clearResults = () => {
   result.value = null
@@ -85,37 +85,32 @@ const analyzeText = async () => {
   result.value = null
 
   try {
-    const response = await fetch(`${API_BASE_URL}/api/scam-detection/detect-text`, {
+    const response = await fetch(`${API_BASE_URL}/predict`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        text: inputText.value
-      })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: inputText.value })
     })
 
     if (!response.ok) {
-      throw new Error('Failed to analyze text')
+      const msg = await response.text().catch(() => '')
+      throw new Error(`HTTP ${response.status} ${msg}`)
     }
 
-    const data = await response.json()
-    result.value = data
+    const data = await response.json() // { label, confidence }
 
+    const isScam = data.label === 'spam'
+    result.value = {
+      isScam,
+      message: isScam
+        ? 'This looks like a scam message based on the model.'
+        : 'This appears legitimate based on the model.',
+      confidence: data.confidence
+    }
   } catch (error) {
     console.error('Analysis error:', error)
-    errorMessage.value = 'Failed to analyze text. Make sure the server is running.'
+    errorMessage.value = 'Failed to analyze text. Check that the FastAPI server is running on :8000.'
   } finally {
     isAnalyzing.value = false
   }
 }
 </script>
-
-<style>
-@media (min-width: 1024px) {
-  .scam-detector {
-    min-height: 100vh;
-    display: flex;
-  }
-}
-</style>
