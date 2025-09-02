@@ -69,8 +69,8 @@ const isAnalyzing = ref(false)
 const result = ref(null)
 const errorMessage = ref('')
 
-// Hard-code FastAPI URL for local dev
-const API_BASE_URL = 'http://127.0.0.1:8000'
+// FastAPI URL Beanstalk
+const API_BASE_URL = 'http://scam-detector-env.eba-c59m2dcp.ap-southeast-2.elasticbeanstalk.com';
 
 const clearResults = () => {
   result.value = null
@@ -108,7 +108,7 @@ const analyzeText = async () => {
     }
   } catch (error) {
     console.error('Analysis error:', error)
-    errorMessage.value = 'Failed to analyze text. Check that the FastAPI server is running on :8000.'
+    errorMessage.value = 'Failed to analyze text. Check the API URL and that the Beanstalk service is up.';
   } finally {
     isAnalyzing.value = false
   }
