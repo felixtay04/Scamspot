@@ -70,7 +70,7 @@ const result = ref(null)
 const errorMessage = ref('')
 
 // FastAPI URL Beanstalk
-const API_BASE_URL = 'http://scam-detector-env.eba-c59m2dcp.ap-southeast-2.elasticbeanstalk.com';
+const API_BASE_URL = 'https://scam-detector-env.eba-c59m2dcp.ap-southeast-2.elasticbeanstalk.com';
 
 const clearResults = () => {
   result.value = null
