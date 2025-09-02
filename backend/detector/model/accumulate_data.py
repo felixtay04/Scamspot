@@ -2,14 +2,18 @@
 
 import pandas as pd
 from sqlalchemy import create_engine
+from dotenv import load_dotenv
 import re
+import os
 
-# Database connection
-DB_USER = 'malone'
-DB_PASSWORD = 'yourpassword123'
-DB_HOST = 'scamspot-db.cxaeako2mi1q.ap-southeast-2.rds.amazonaws.com'
-DB_PORT = '5432'
-DB_NAME = 'scamspot_db'
+# Database connection details
+load_dotenv()
+
+DB_USER = os.getenv('DB_USER')
+DB_PASSWORD = os.getenv('DB_PASSWORD')
+DB_HOST = os.getenv('DB_HOST')
+DB_PORT = os.getenv('DB_PORT')
+DB_NAME = os.getenv('DB_NAME')
 
 engine = create_engine(f'postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}')
 

@@ -1,13 +1,19 @@
 import pandas as pd
 from sqlalchemy import create_engine
+from dotenv import load_dotenv
 import os
 
 # Database connection details
-DB_USER = 'malone'
-DB_PASSWORD = 'yourpassword123'
-DB_HOST = 'scamspot-db.cxaeako2mi1q.ap-southeast-2.rds.amazonaws.com'
-DB_PORT = '5432'
-DB_NAME = 'scamspot_db'
+load_dotenv()
+
+DB_USER = os.getenv('DB_USER')
+DB_PASSWORD = os.getenv('DB_PASSWORD')
+DB_HOST = os.getenv('DB_HOST')
+DB_PORT = os.getenv('DB_PORT')
+DB_NAME = os.getenv('DB_NAME')
+
+# Dataset folder path
+DATASET_PATH = os.getenv('DATASET_PATH')
 
 # Create the connection engine
 engine = create_engine(
@@ -62,5 +68,4 @@ def load_files_from_folder(folder_path):
             print(f"Error loading file '{file_name}': {e}")
 
 # Execute
-folder_path = r"spot-scam\backend\model\dataset"
-load_files_from_folder(folder_path)
+load_files_from_folder(DATASET_PATH)
