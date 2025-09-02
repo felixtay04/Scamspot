@@ -62,5 +62,5 @@ def load_files_from_folder(folder_path):
             print(f"Error loading file '{file_name}': {e}")
 
 # Execute
-folder_path = r"D:\FIT5120 Industry Experience\Scamspot\spot-scam\backend\model\dataset"
+folder_path = r"spot-scam\backend\model\dataset"
 load_files_from_folder(folder_path)
