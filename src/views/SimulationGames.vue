@@ -6,7 +6,7 @@ import matchImg from '@/assets/picture/match.png'
 
 const games = [
   {
-    title: 'TRUE OR FALSE',
+    title: 'True or False',
     imgSrc: tfImg,
     alt: 'True or false',
     route: '/simulation-games/true-or-false',

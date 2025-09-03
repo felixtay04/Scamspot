@@ -20,11 +20,6 @@ const isCorrectMatch = ref(false)
 // Get API URL from environment variable
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
-// Progress calculation
-const progress = computed(() => {
-  if (!gameData.value || !gameData.value.count) return 0
-  return (matches.value.length / gameData.value.count) * 100
-})
 
 // Fetch game data
 const fetchGameData = async () => {
@@ -232,19 +227,6 @@ onMounted(() => {
 
     <!-- Game Content -->
     <div v-else-if="gameData" class="max-w-7xl mx-auto">
-      <!-- Progress Bar -->
-      <div class="mb-8">
-        <div class="bg-gray-200 rounded-full h-3 overflow-hidden">
-          <div
-            class="bg-gradient-to-r from-blue-500 to-green-500 h-full transition-all duration-500 ease-out"
-            :style="{ width: `${progress}%` }"
-          ></div>
-        </div>
-        <div class="flex justify-between text-sm text-gray-600 mt-2">
-          <span>Progress</span>
-          <span>{{ matches.length }}/{{ gameData?.count || 0 }}</span>
-        </div>
-      </div>
 
       <!-- Game Title -->
       <div class="text-center mb-8 sm:mb-12">
@@ -252,7 +234,7 @@ onMounted(() => {
           class="text-black font-bold mb-4"
           style="font-family: 'League Spartan'; font-size: clamp(24px, 4vw, 42px)"
         >
-          MATCH IT WITH THE CORRECT SCAM TYPE
+          Click and Match
         </h1>
       </div>
 
@@ -381,3 +363,4 @@ onMounted(() => {
 <style scoped>
 /* Add any additional custom styles here if needed */
 </style>
+

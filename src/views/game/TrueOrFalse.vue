@@ -164,7 +164,7 @@ onMounted(async () => {
     <!-- Game Content (only show when questions are loaded) -->
     <template v-else-if="questions.length > 0">
       <!-- Return to Games Button (Top Left) - Only show during game -->
-      <div class="absolute top-4 left-4 sm:top-6 sm:left-6 z-10" v-if="!gameCompleted">
+      <!-- <div class="absolute top-4 left-4 sm:top-6 sm:left-6 z-10" v-if="!gameCompleted">
         <button
           @click="returnToGames"
           class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 sm:py-3 sm:px-6 rounded-lg text-sm sm:text-base transition-colors duration-200 transform hover:scale-105"
@@ -172,10 +172,30 @@ onMounted(async () => {
         >
           ← BACK TO GAMES
         </button>
+      </div> -->
+      <div class="max-w-7xl mx-auto mb-6" v-if="!gameCompleted">
+        <button
+          @click="returnToGames"
+          class="flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors"
+        >
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Back to Games
+      </button>
       </div>
 
+            <div class="text-center mb-8 sm:mb-12">
+          <h1
+            class="text-black font-bold mb-4"
+            style="font-family: 'League Spartan'; font-size: clamp(24px, 4vw, 42px)"
+          >
+            True or False
+          </h1>
+        </div>
+
       <!-- Progress Bar -->
-      <div class="max-w-4xl mx-auto mb-6 sm:mb-8 mt-16 sm:mt-20" v-if="!gameCompleted">
+      <div class="max-w-4xl mx-auto mb-6 sm:mb-8 mt-4 sm:mt-4" v-if="!gameCompleted">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm sm:text-base font-medium text-gray-700" style="font-family: 'League Spartan'">
             Question {{ currentQuestion + 1 }} of {{ questions.length }}

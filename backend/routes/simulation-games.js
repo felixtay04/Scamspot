@@ -94,4 +94,113 @@ router.get('/click-match', async (req, res) => {
   }
 })
 
+router.get('/choose-clue', async (req, res) => {
+  try {
+    // Emails
+    const emailQuery = `
+      SELECT
+        e.id as id,
+        'email' as type,
+        e.sender,
+        e.address,
+        e.subject,
+        e.content,
+        JSON_AGG(
+          JSON_BUILD_OBJECT(
+            'id', eha.id,
+            'content', eha.content,
+            'explanation', eha.explanation,
+            'is_red_flag', eha.is_red_flag
+          )
+        ) as highlighted_areas
+      FROM email e
+      JOIN email_highlighted_area eha ON e.id = eha.email_id
+      GROUP BY e.id, e.sender, e.address, e.subject, e.content
+      ORDER BY RANDOM()
+      LIMIT 3
+    `;
+
+    // SMS
+    const smsQuery = `
+      SELECT
+        s.id as id,
+        'sms' as type,
+        s.phone_number,
+        s.content,
+        JSON_AGG(
+          JSON_BUILD_OBJECT(
+            'id', sha.id,
+            'content', sha.content,
+            'explanation', sha.explanation,
+            'is_red_flag', sha.is_red_flag
+          )
+        ) as highlighted_areas
+      FROM sms s
+      JOIN sms_highlighted_area sha ON s.id = sha.sms_id
+      GROUP BY s.id, s.phone_number, s.content
+      ORDER BY RANDOM()
+      LIMIT 3
+    `;
+
+    const [emails, sms] = await Promise.all([
+      pool.query(emailQuery),
+      pool.query(smsQuery)
+    ]);
+
+    // Combine and randomize
+    const combined = [...emails.rows, ...sms.rows]
+    combined.sort(() => Math.random() - 0.5) // shuffle
+    const selected = combined.slice(0, 5) // pick 5 for game
+
+    res.json({
+      success: true,
+      data: selected
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ success: false, message: 'Failed to fetch game data' })
+  }
+});
+
+// router.get('/choose-clue', async (req, res) => {
+//   try {
+//     // PostgreSQL version with JSON aggregation
+//     const query = `
+//       SELECT
+//         e.id as email_id,
+//         e.sender,
+//         e.address,
+//         e.subject,
+//         e.content,
+//         JSON_AGG(
+//           JSON_BUILD_OBJECT(
+//             'id', eha.id,
+//             'content', eha.content,
+//             'explanation', eha.explanation,
+//             'is_red_flag', eha.is_red_flag
+//           )
+//         ) as highlighted_areas
+//       FROM email e
+//       JOIN email_highlighted_area eha ON e.id = eha.email_id
+//       GROUP BY e.id, e.sender, e.address, e.subject, e.content
+//       ORDER BY RANDOM()
+//       LIMIT 5
+//     `;
+
+//     const result = await pool.query(query);
+//     const gameData = result.rows;
+
+//     res.json({
+//       success: true,
+//       data: gameData
+//     });
+//   } catch (error) {
+//     console.error('Error fetching game data:', error);
+//     res.status(500).json({
+//       success: false,
+//       message: 'Failed to fetch game data'
+//     });
+//   }
+// });
+
 export default router

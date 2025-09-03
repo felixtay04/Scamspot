@@ -5,6 +5,7 @@ import LearningModuleLayout from '../views/LearningModuleLayout.vue'
 import ScamDetector from '@/views/ScamDetector.vue'
 import SimulationGames from '@/views/SimulationGames.vue'
 import TrueOrFalse from '@/views/game/TrueOrFalse.vue'
+import ChooseTheClue from '@/views/game/ChooseTheClue.vue'
 import ClickAndMatch from '@/views/game/ClickAndMatch.vue'
 import NotFound from '@/views/NotFound.vue'
 
@@ -45,6 +46,12 @@ const router = createRouter({
       path: '/simulation-games/true-or-false',
       name: 'trueorfalse',
       component: TrueOrFalse,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/simulation-games/choose-the-clue',
+      name: 'choosetheclue',
+      component: ChooseTheClue,
       meta: { requiresAuth: true }
     },
     {
