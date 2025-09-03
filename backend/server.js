@@ -10,7 +10,8 @@ const port = process.env.PORT || 3000
 
 app.use(cors({
   origin: [
-    process.env.FRONTEND_URL || 'https://main.d3fekirfq4nkfc.amplifyapp.com',
+    process.env.FRONTEND_URL || 'https://scamspot.page',
+    'https://main.d3fekirfq4nkfc.amplifyapp.com',
     'http://localhost:8080',
     'http://localhost:3000',
     'http://localhost:5173'

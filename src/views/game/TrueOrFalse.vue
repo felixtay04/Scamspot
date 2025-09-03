@@ -13,7 +13,6 @@ const questions = ref([])
 const isLoading = ref(true)
 const error = ref(null)
 
-// API base URL - adjust this to match your backend URL
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
 // Computed properties

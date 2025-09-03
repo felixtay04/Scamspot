@@ -16,14 +16,14 @@ const games = [
     title: 'Choose the Clue',
     imgSrc: clueImg,
     alt: 'Choose the Clue',
-    route: '/simulation-games/choose-clue',
+    route: '/simulation-games/choose-the-clue',
     extraClasses: ''
   },
   {
     title: 'Click and Match',
     imgSrc: matchImg,
     alt: 'Click and Match',
-    route: '/simulation-games/click-match',
+    route: '/simulation-games/click-and-match',
     extraClasses: 'sm:col-span-2 lg:col-span-1'
   }
 ]
