@@ -8,7 +8,7 @@
 
     <!-- Desktop/Tablet view -->
     <div class="hidden md:flex relative mt-10 z-10 flex-col justify-center h-full items-center">
-      <main class="flex-1 flex flex-col w-3/6">
+      <main class="flex-1 flex flex-col w-3/6" v-bind:class="{ 'opacity-30': showQRTutorialPage }">
         <h1 class="text-5xl font-bold text-black mb-4 text-center">SCAM DETECTION MODEL</h1>
 
         <textarea
@@ -32,21 +32,22 @@
           <div
             :class="[
               'text-white p-4 rounded-3xl text-center',
-              result.isScam ? 'bg-red-600' : 'bg-green-600'
+              result.isScam ? 'bg-red-600' : 'bg-green-600',
             ]"
           >
             <h3 class="font-bold text-lg mb-2">
               {{ result.isScam ? '⚠️ SCAM DETECTED' : '✅ APPEARS LEGITIMATE' }}
             </h3>
             <p class="mb-2">{{ result.message }}</p>
-            <p class="text-sm">
-              Confidence: {{ Math.round(result.confidence * 100) }}%
-            </p>
+            <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
           </div>
         </div>
 
         <!-- Error Message -->
-        <div v-if="errorMessage" class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-3xl">
+        <div
+          v-if="errorMessage"
+          class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-3xl"
+        >
           {{ errorMessage }}
         </div>
 
@@ -56,7 +57,77 @@
             this tool, it is expected users will decrease the probability to get scammed
           </div>
         </div>
+
+        <!-- QR Code -->
+        <div
+          class="absolute flex flex-1 flex-col items-center text-center uppercase right-16 bottom-48 size-48"
+        >
+          Click this QR Code below to connect to your phone
+          <div @click="onQRCodeClick" class="bg-blue-900 p-2">
+            <img class="small-img" src="@/assets/picture/qr_code_home.svg" />
+          </div>
+        </div>
       </main>
+
+      <div
+        class="absolute top-0 bg-blue-900 rounded-xl p-2 z-10 size-96"
+        v-show="showQRTutorialPage > 0"
+      >
+        <!-- QR code tutorial page 1 -->
+        <div
+          class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
+          v-show="showQRTutorialPage === 1"
+        >
+          <span class="block mt-10">Open your camera application in your phone</span>
+
+          <div class="camera-icons flex flex-1 mt-10">
+            <img class="small-img" src="@/assets/picture/camera_icon_1.png" />
+            <img class="small-img" src="@/assets/picture/camera_icon_2.png" />
+            <img class="small-img" src="@/assets/picture/camera_icon_3.png" />
+          </div>
+
+          <span class="block mt-10">Usually it looks like icons above</span>
+
+          <div class="text-center">
+            <button
+              @click="showQRTutorialPage = qrTutorialTotalPages"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Skip
+            </button>
+            <button
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+
+        <!-- QR code tutorial final page (ie. show QR code to scan) -->
+        <div
+          class="w-full h-full rounded-xl text-center"
+          v-show="showQRTutorialPage === qrTutorialTotalPages"
+        >
+          <span class="block mt-2 text-white uppercase font-bold">Scan this QR Code</span>
+          <span class="block text-white font-light">To connect to your phone</span>
+
+          <div class="qr_code_container p-3 flex flex-1 flex-col items-center">
+            <img class="max-h-72" src="@/assets/picture/qr_code_home.svg" />
+          </div>
+
+          <!--          <div class="text-center">-->
+          <!--            <button-->
+          <!--              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"-->
+          <!--            >-->
+          <!--              Skip-->
+          <!--            </button>-->
+          <!--            <button-->
+          <!--              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"-->
+          <!--            >-->
+          <!--              Next-->
+          <!--            </button>-->
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -69,8 +140,12 @@ const isAnalyzing = ref(false)
 const result = ref(null)
 const errorMessage = ref('')
 
+// Track whether QR code tutorial is active; value of 0 indicates not shown
+const qrTutorialTotalPages = 5
+const showQRTutorialPage = ref(0)
+
 // FastAPI URL Beanstalk
-const API_BASE_URL = 'https://scam-detector-env.eba-c59m2dcp.ap-southeast-2.elasticbeanstalk.com';
+const API_BASE_URL = 'https://scam-detector-env.eba-c59m2dcp.ap-southeast-2.elasticbeanstalk.com'
 
 const clearResults = () => {
   result.value = null
@@ -88,7 +163,7 @@ const analyzeText = async () => {
     const response = await fetch(`${API_BASE_URL}/predict`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: inputText.value })
+      body: JSON.stringify({ text: inputText.value }),
     })
 
     if (!response.ok) {
@@ -104,13 +179,27 @@ const analyzeText = async () => {
       message: isScam
         ? 'This looks like a scam message based on the model.'
         : 'This appears legitimate based on the model.',
-      confidence: data.confidence
+      confidence: data.confidence,
     }
   } catch (error) {
     console.error('Analysis error:', error)
-    errorMessage.value = 'Failed to analyze text. Check the API URL and that the Beanstalk service is up.';
+    errorMessage.value =
+      'Failed to analyze text. Check the API URL and that the Beanstalk service is up.'
   } finally {
     isAnalyzing.value = false
   }
 }
+
+// handler for clicking QR code
+function onQRCodeClick() {
+  showQRTutorialPage.value = 1
+}
 </script>
+
+<style>
+.camera-icons {
+  img {
+    padding: 0 10px;
+  }
+}
+</style>
