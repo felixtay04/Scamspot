@@ -29,21 +29,17 @@
 
         <!-- Results Section -->
         <div v-if="result" class="mt-6">
-          <div
-            :class="[
-              'text-white p-4 rounded-3xl text-center',
-              result.colorClass,
-            ]"
-          >
-            <h3 class="font-bold text-lg mb-2">
-              {{ result.status.toUpperCase()}}
-            </h3>
+          <div :class="['text-white p-4 rounded-3xl text-center', result.colorClass]">
+            <!-- Show status in header -->
+            <h3 class="font-bold text-lg mb-2">Result: {{ result.status.toUpperCase() }}</h3>
             <p class="mb-2">{{ result.alertText }}</p>
             <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
-            <div 
-              v-if="result.topWords.length > 0" class="mt-2 text-sm">
-              <strong>Top contributing words:</strong>
-              <span v-for="(word, idx) in result.topWords" :key="idx" class="ml-1"> {{ word }} </span>
+
+            <div v-if="result.topWords.length > 0" class="mt-2 text-sm">
+              <strong>Top contributing words to the result:</strong>
+              <span v-for="(word, idx) in result.topWords" :key="idx" class="ml-1"> {{ word }} 
+                {{ word }}<span v-if="idx < result.topWords.length - 1">,</span>
+              </span>
             </div>
           </div>
         </div>
@@ -208,7 +204,6 @@ const analyzeText = async () => {
     isAnalyzing.value = false
   }
 }
-
 
 // handler for clicking QR code
 function onQRCodeClick() {
