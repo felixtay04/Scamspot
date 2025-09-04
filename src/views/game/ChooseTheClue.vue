@@ -31,20 +31,30 @@ const loadGameData = async () => {
   }
 }
 
-// Build highlighted content
 const buildAllContent = () => {
   if (!currentQuestion.value) return
 
+  // Define fields depending on type
   const fields = currentQuestion.value.type === 'email'
     ? ['sender', 'address', 'subject', 'content']
     : ['phone_number', 'content']
 
   processedContent.value = {}
+  const usedIndices = new Set() // track highlighted areas that are already inserted
 
   fields.forEach((field) => {
     let text = currentQuestion.value[field] || ''
+
     currentQuestion.value.highlighted_areas.forEach((area, index) => {
+      if (usedIndices.has(index)) return // skip if already used
+
       const cleanText = area.content.replace(/^"+|"+$/g, '')
+
+      // Decide if this field should contain the highlight
+      // Always allow content field for SMS/email body
+      const fieldMatches = field === 'content' || text.includes(cleanText)
+      if (!fieldMatches) return
+
       const clickable = `<span
         class="highlighted-area bg-yellow-200 hover:bg-yellow-300 cursor-pointer px-1 py-0.5 rounded transition-colors"
         data-area-index="${index}"
@@ -52,12 +62,20 @@ const buildAllContent = () => {
       >${cleanText}</span>`
 
       // escape regex special chars
-      const regex = new RegExp(cleanText.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g')
-      text = text.replace(regex, clickable)
+      const regex = new RegExp(cleanText.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'))
+
+      // replace only the first occurrence in this field
+      if (regex.test(text)) {
+        text = text.replace(regex, clickable)
+        usedIndices.add(index) // mark as used
+      }
     })
+
     processedContent.value[field] = text
   })
 }
+
+
 
 // Handle click on highlighted area
 const handleClick = (event) => {
@@ -152,7 +170,7 @@ onMounted(() => {
 
       <!-- Question Header -->
       <p class="mb-4 text-gray-700">
-        The given {{ currentQuestion.type === 'email' ? 'email' : 'SMS' }} is a scam. Click on the highlighted area that you think is the scam.
+        The given {{ currentQuestion.type === 'email' ? 'email' : 'SMS' }} is a scam. Click to spot the suspicious part and unlock “Next” by selecting it correctly.
       </p>
 
       <!-- Email/SMS Fields -->

@@ -139,7 +139,7 @@ router.get('/choose-clue', async (req, res) => {
       JOIN sms_highlighted_area sha ON s.id = sha.sms_id
       GROUP BY s.id, s.phone_number, s.content
       ORDER BY RANDOM()
-      LIMIT 3
+      LIMIT 2
     `;
 
     const [emails, sms] = await Promise.all([
@@ -161,46 +161,5 @@ router.get('/choose-clue', async (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to fetch game data' })
   }
 });
-
-// router.get('/choose-clue', async (req, res) => {
-//   try {
-//     // PostgreSQL version with JSON aggregation
-//     const query = `
-//       SELECT
-//         e.id as email_id,
-//         e.sender,
-//         e.address,
-//         e.subject,
-//         e.content,
-//         JSON_AGG(
-//           JSON_BUILD_OBJECT(
-//             'id', eha.id,
-//             'content', eha.content,
-//             'explanation', eha.explanation,
-//             'is_red_flag', eha.is_red_flag
-//           )
-//         ) as highlighted_areas
-//       FROM email e
-//       JOIN email_highlighted_area eha ON e.id = eha.email_id
-//       GROUP BY e.id, e.sender, e.address, e.subject, e.content
-//       ORDER BY RANDOM()
-//       LIMIT 5
-//     `;
-
-//     const result = await pool.query(query);
-//     const gameData = result.rows;
-
-//     res.json({
-//       success: true,
-//       data: gameData
-//     });
-//   } catch (error) {
-//     console.error('Error fetching game data:', error);
-//     res.status(500).json({
-//       success: false,
-//       message: 'Failed to fetch game data'
-//     });
-//   }
-// });
 
 export default router

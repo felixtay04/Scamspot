@@ -150,7 +150,7 @@ const qrTutorialTotalPages = 5
 const showQRTutorialPage = ref(0)
 
 // FastAPI URL Beanstalk
-const API_BASE_URL = 'https://scam-detector-env.eba-c59m2dcp.ap-southeast-2.elasticbeanstalk.com'
+const API_BASE_URL = import.meta.env.VITE_API_DETECTOR_URL || 'http://localhost:3000'
 
 const clearResults = () => {
   result.value = null
