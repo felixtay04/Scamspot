@@ -145,8 +145,7 @@ const qrTutorialTotalPages = 5
 const showQRTutorialPage = ref(0)
 
 // FastAPI URL Beanstalk
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-
+const API_BASE_URL = import.meta.env.VITE_API_DETECTOR_URL || 'http://localhost:3000'
 
 const clearResults = () => {
   result.value = null
