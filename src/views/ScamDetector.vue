@@ -32,14 +32,19 @@
           <div
             :class="[
               'text-white p-4 rounded-3xl text-center',
-              result.isScam ? 'bg-red-600' : 'bg-green-600',
+              result.colorClass,
             ]"
           >
             <h3 class="font-bold text-lg mb-2">
-              {{ result.isScam ? '⚠️ SCAM DETECTED' : '✅ APPEARS LEGITIMATE' }}
+              {{ result.status.toUpperCase()}}
             </h3>
-            <p class="mb-2">{{ result.message }}</p>
+            <p class="mb-2">{{ result.alertText }}</p>
             <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
+            <div 
+              v-if="result.topWords.length > 0" class="mt-2 text-sm">
+              <strong>Top contributing words:</strong>
+              <span v-for="(word, idx) in result.topWords" :key="idx" class="ml-1"> {{ word }} </span>
+            </div>
           </div>
         </div>
 
@@ -171,15 +176,29 @@ const analyzeText = async () => {
       throw new Error(`HTTP ${response.status} ${msg}`)
     }
 
-    const data = await response.json() // { label, confidence }
+    const data = await response.json()
+    // data = { prediction: 0|1|2, probability, top_words }
 
-    const isScam = data.label === 'spam'
+    let status = 'legitimate'
+    let alertText = '✅ Appears legitimate based on the model.'
+    let colorClass = 'bg-green-600'
+
+    if (data.prediction === 1) {
+      status = 'spam'
+      alertText = '⚠️ This looks like a spam message based on the model.'
+      colorClass = 'bg-yellow-600'
+    } else if (data.prediction === 2) {
+      status = 'scam'
+      alertText = '🚨 This looks like a scam message based on the model.'
+      colorClass = 'bg-red-600'
+    }
+
     result.value = {
-      isScam,
-      message: isScam
-        ? 'This looks like a scam message based on the model.'
-        : 'This appears legitimate based on the model.',
-      confidence: data.confidence,
+      status,
+      alertText,
+      colorClass,
+      confidence: data.probability,
+      topWords: data.top_words || [],
     }
   } catch (error) {
     console.error('Analysis error:', error)
@@ -189,6 +208,7 @@ const analyzeText = async () => {
     isAnalyzing.value = false
   }
 }
+
 
 // handler for clicking QR code
 function onQRCodeClick() {
