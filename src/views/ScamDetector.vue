@@ -1,22 +1,24 @@
 <template>
-  <div class="relative w-full h-screen overflow-hidden">
+  <div class="relative w-full h-screen overflow-auto">
     <img
       src="@/assets/picture/scam_detector_bg.png"
       alt="Hero"
       class="absolute inset-0 w-full h-full object-cover opacity-25"
     />
 
-    <!-- Desktop/Tablet view -->
-    <div class="hidden md:flex relative mt-10 z-10 flex-col justify-center h-full items-center">
-      <main class="flex-1 flex flex-col w-3/6" v-bind:class="{ 'opacity-30': showQRTutorialPage }">
-        <h1 class="text-5xl font-bold text-black mb-4 text-center">SCAM DETECTION MODEL</h1>
+    <!-- Mobile view -->
+    <div class="flex md:hidden relative mt-10 z-10 flex-col justify-center h-full items-center px-4">
+      <main class="flex-1 flex flex-col w-full max-w-lg" v-bind:class="{ 'opacity-30': showQRTutorialPage }">
+        <h1 class="text-3xl font-bold text-black mb-4 text-center">SCAM DETECTION MODEL</h1>
 
         <textarea
           v-model="inputText"
-          @input="clearResults"
+          @input="handleInput"
+          @paste="handlePaste"
           class="placeholder:text-center mt-5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
           placeholder="Please insert text to check for scam"
           :disabled="isAnalyzing"
+          :maxlength="MAX_INPUT_LENGTH"
         ></textarea>
 
         <button
@@ -29,18 +31,17 @@
 
         <!-- Results Section -->
         <div v-if="result" class="mt-6">
-          <div :class="['text-white p-4 rounded-3xl text-center', result.colorClass]">
-            <!-- Show status in header -->
-            <h3 class="font-bold text-lg mb-2">Result: {{ result.status.toUpperCase() }}</h3>
-            <p class="mb-2">{{ result.alertText }}</p>
+          <div
+            :class="[
+              'text-white p-4 rounded-3xl text-center',
+              result.isScam ? 'bg-red-600' : 'bg-green-600',
+            ]"
+          >
+            <h3 class="font-bold text-lg mb-2">
+              {{ result.isScam ? '⚠️ SCAM DETECTED' : '✅ APPEARS LEGITIMATE' }}
+            </h3>
+            <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
             <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
-
-            <div v-if="result.topWords.length > 0" class="mt-2 text-sm">
-              <strong>Top contributing words to the result:</strong>
-              <span v-for="(word, idx) in result.topWords" :key="idx" class="ml-1"> {{ word }} 
-                {{ word }}<span v-if="idx < result.topWords.length - 1">,</span>
-              </span>
-            </div>
           </div>
         </div>
 
@@ -48,86 +49,144 @@
         <div
           v-if="errorMessage"
           class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-3xl"
+          v-html="sanitizeHtml(errorMessage)"
         >
-          {{ errorMessage }}
         </div>
 
+        <!-- Info -->
         <div class="mt-10">
           <div class="bg-blue-900 text-white p-2.5 rounded-3xl">
-            Scam detection model is a AI powered tool designed to detect scam messages. By using
+            Scam detection model is an AI powered tool designed to detect scam messages. By using
             this tool, it is expected users will decrease the probability to get scammed
           </div>
         </div>
 
-        <!-- QR Code -->
-        <div
-          class="absolute flex flex-1 flex-col items-center text-center uppercase right-16 bottom-48 size-48"
-        >
-          Click this QR Code below to connect to your phone
-          <div @click="onQRCodeClick" class="bg-blue-900 p-2">
-            <img class="small-img" src="@/assets/picture/qr_code_home.svg" />
+        <!-- QR Code Section -->
+        <div class="mt-10 flex flex-col items-center text-center uppercase text-xs">
+          <span class="mb-2 text-black font-medium max-w-24">
+            Click this QR Code below to connect to your phone
+          </span>
+          <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
+            <img class="w-12 h-12" src="@/assets/picture/qr_code_home.svg" />
           </div>
         </div>
       </main>
+    </div>
 
+    <!-- Desktop/Tablet view -->
+    <div class="hidden md:flex relative mt-10 z-10 flex-col justify-center h-full items-center">
+      <main class="flex-1 flex flex-col w-full max-w-2xl lg:w-3/6" v-bind:class="{ 'opacity-30': showQRTutorialPage }">
+        <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-black mb-4 text-center" style="font-family: 'League Spartan'; font-size: clamp(28px, 5vw, 48px)">SCAM DETECTION MODEL</h1>
+
+        <textarea
+          v-model="inputText"
+          @input="handleInput"
+          @paste="handlePaste"
+          class="placeholder:text-center mt-5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
+          placeholder="Please insert text to check for scam"
+          :disabled="isAnalyzing"
+          :maxlength="MAX_INPUT_LENGTH"
+        ></textarea>
+
+        <button
+          @click="analyzeText"
+          :disabled="isAnalyzing || !inputText.trim()"
+          class="mt-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+        >
+          {{ isAnalyzing ? 'Analyzing...' : 'Analyze for Scam' }}
+        </button>
+
+        <!-- Results Section -->
+        <div v-if="result" class="mt-6">
+          <div
+            :class="[
+              'text-white p-4 rounded-3xl text-center',
+              result.isScam ? 'bg-red-600' : 'bg-green-600',
+            ]"
+          >
+            <h3 class="font-bold text-lg mb-2">
+              {{ result.isScam ? '⚠️ SCAM DETECTED' : '✅ APPEARS LEGITIMATE' }}
+            </h3>
+            <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
+            <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div
+          v-if="errorMessage"
+          class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-3xl"
+          v-html="sanitizeHtml(errorMessage)"
+        >
+        </div>
+
+        <!-- Info -->
+        <div class="mt-10">
+          <div class="bg-blue-900 text-white p-2.5 rounded-3xl">
+            The Scam Detection Model is an AI-powered tool designed to identify scam messages and reduce your risk of falling victim to fraud.
+          </div>
+        </div>
+
+        <!-- QR Code Section -->
+        <div class="mt-10 flex flex-col items-center text-center uppercase text-sm">
+          <span class="mb-2 text-black font-medium max-w-32">
+            Click this QR Code below to connect to your phone
+          </span>
+          <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
+            <img class="w-16 h-16" src="@/assets/picture/qr_code_home.svg" />
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- QR Tutorial Modal -->
+    <div
+      class="absolute top-0 bg-blue-900 rounded-xl p-2 z-10 w-80 md:w-96 left-1/2 transform -translate-x-1/2 mt-4"
+      v-show="showQRTutorialPage > 0"
+    >
+      <!-- QR code tutorial page 1 -->
       <div
-        class="absolute top-0 bg-blue-900 rounded-xl p-2 z-10 size-96"
-        v-show="showQRTutorialPage > 0"
+        class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
+        v-show="showQRTutorialPage === 1"
       >
-        <!-- QR code tutorial page 1 -->
-        <div
-          class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
-          v-show="showQRTutorialPage === 1"
-        >
-          <span class="block mt-10">Open your camera application in your phone</span>
+        <span class="block mt-10">Open your camera application in your phone</span>
 
-          <div class="camera-icons flex flex-1 mt-10">
-            <img class="small-img" src="@/assets/picture/camera_icon_1.png" />
-            <img class="small-img" src="@/assets/picture/camera_icon_2.png" />
-            <img class="small-img" src="@/assets/picture/camera_icon_3.png" />
-          </div>
-
-          <span class="block mt-10">Usually it looks like icons above</span>
-
-          <div class="text-center">
-            <button
-              @click="showQRTutorialPage = qrTutorialTotalPages"
-              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
-            >
-              Skip
-            </button>
-            <button
-              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
-            >
-              Next
-            </button>
-          </div>
+        <div class="camera-icons flex flex-1 mt-10">
+          <img class="small-img" src="@/assets/picture/camera_icon_1.png" />
+          <img class="small-img" src="@/assets/picture/camera_icon_2.png" />
+          <img class="small-img" src="@/assets/picture/camera_icon_3.png" />
         </div>
 
-        <!-- QR code tutorial final page (ie. show QR code to scan) -->
-        <div
-          class="w-full h-full rounded-xl text-center"
-          v-show="showQRTutorialPage === qrTutorialTotalPages"
-        >
-          <span class="block mt-2 text-white uppercase font-bold">Scan this QR Code</span>
-          <span class="block text-white font-light">To connect to your phone</span>
+        <span class="block mt-10">Usually it looks like icons above</span>
 
-          <div class="qr_code_container p-3 flex flex-1 flex-col items-center">
-            <img class="max-h-72" src="@/assets/picture/qr_code_home.svg" />
-          </div>
-
-          <!--          <div class="text-center">-->
-          <!--            <button-->
-          <!--              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"-->
-          <!--            >-->
-          <!--              Skip-->
-          <!--            </button>-->
-          <!--            <button-->
-          <!--              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"-->
-          <!--            >-->
-          <!--              Next-->
-          <!--            </button>-->
+        <div class="text-center">
+          <button
+            @click="showQRTutorialPage = qrTutorialTotalPages"
+            class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+          >
+            Next
+          </button>
         </div>
+      </div>
+
+      <!-- QR code tutorial final page -->
+      <div
+        class="w-full h-full rounded-xl text-center"
+        v-show="showQRTutorialPage === qrTutorialTotalPages"
+      >
+        <span class="block mt-2 text-white uppercase font-bold">Scan this QR Code</span>
+        <span class="block text-white font-light">To connect to your phone</span>
+
+        <div class="qr_code_container p-3 flex flex-1 flex-col items-center">
+          <img class="max-h-72" src="@/assets/picture/qr_code_home.svg" />
+        </div>
+
+        <button
+          @click="showQRTutorialPage = 0"
+          class="mb-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+        >
+          Close
+        </button>
       </div>
     </div>
   </div>
@@ -135,6 +194,9 @@
 
 <script setup>
 import { ref } from 'vue'
+
+// Security configuration
+const MAX_INPUT_LENGTH = 2000
 
 const inputText = ref('')
 const isAnalyzing = ref(false)
@@ -146,7 +208,51 @@ const qrTutorialTotalPages = 5
 const showQRTutorialPage = ref(0)
 
 // FastAPI URL Beanstalk
-const API_BASE_URL = import.meta.env.VITE_API_DETECTOR_URL || 'http://localhost:3000'
+const API_BASE_URL = import.meta.env.VITE_API_DETECTOR_URL
+
+// XSS Prevention - Input sanitization
+const sanitizeInput = (text) => {
+  if (typeof text !== 'string') return ''
+
+  // Allow spaces, remove dangerous tags
+  return text
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/javascript:/gi, '')
+    .replace(/on\w+\s*=/gi, '')
+    .replace(/data:/gi, '')
+    .replace(/\r?\n/g, '\n')
+    .slice(0, MAX_INPUT_LENGTH)
+}
+
+// XSS Prevention - HTML sanitization for display
+const sanitizeHtml = (html) => {
+  if (typeof html !== 'string') return ''
+
+  return html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/javascript:/gi, '')
+    .replace(/on\w+\s*=/gi, '')
+    .replace(/data:/gi, '')
+    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
+    .replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, '')
+    .replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, '')
+    .replace(/<form\b[^<]*(?:(?!<\/form>)<[^<]*)*<\/form>/gi, '')
+}
+
+// Input handlers with sanitization
+const handleInput = (event) => {
+  const sanitized = sanitizeInput(event.target.value)
+  inputText.value = sanitized
+  clearResults()
+}
+
+const handlePaste = (event) => {
+  event.preventDefault()
+  const paste = (event.clipboardData || window.clipboardData).getData('text')
+  const sanitized = sanitizeInput(paste)
+  inputText.value = sanitized
+  clearResults()
+}
 
 const clearResults = () => {
   result.value = null
@@ -161,10 +267,19 @@ const analyzeText = async () => {
   result.value = null
 
   try {
+    const sanitizedText = sanitizeInput(inputText.value)
+
+    if (!sanitizedText) {
+      throw new Error('Invalid input')
+    }
+
     const response = await fetch(`${API_BASE_URL}/predict`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: inputText.value }),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({ text: sanitizedText }),
     })
 
     if (!response.ok) {
@@ -173,28 +288,18 @@ const analyzeText = async () => {
     }
 
     const data = await response.json()
-    // data = { prediction: 0|1|2, probability, top_words }
 
-    let status = 'legitimate'
-    let alertText = '✅ Appears legitimate based on the model.'
-    let colorClass = 'bg-green-600'
-
-    if (data.prediction === 1) {
-      status = 'spam'
-      alertText = '⚠️ This looks like a spam message based on the model.'
-      colorClass = 'bg-yellow-600'
-    } else if (data.prediction === 2) {
-      status = 'scam'
-      alertText = '🚨 This looks like a scam message based on the model.'
-      colorClass = 'bg-red-600'
+    if (!data || typeof data.label !== 'string' || typeof data.confidence !== 'number') {
+      throw new Error('Invalid response format')
     }
 
+    const isScam = data.label === 'spam'
     result.value = {
-      status,
-      alertText,
-      colorClass,
-      confidence: data.probability,
-      topWords: data.top_words || [],
+      isScam,
+      message: isScam
+        ? 'This looks like a scam message based on the model.'
+        : 'This appears legitimate based on the model.',
+      confidence: Math.max(0, Math.min(1, data.confidence)),
     }
   } catch (error) {
     console.error('Analysis error:', error)
@@ -205,7 +310,6 @@ const analyzeText = async () => {
   }
 }
 
-// handler for clicking QR code
 function onQRCodeClick() {
   showQRTutorialPage.value = 1
 }
@@ -215,6 +319,19 @@ function onQRCodeClick() {
 .camera-icons {
   img {
     padding: 0 10px;
+  }
+}
+
+/* Responsive utilities */
+@media (max-width: 640px) {
+  .text-3xl {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .text-4xl {
+    font-size: 2.25rem;
   }
 }
 </style>

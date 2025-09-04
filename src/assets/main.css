@@ -5,7 +5,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
 body {
   font-family: 'Inter', sans-serif;
 }
@@ -95,6 +94,23 @@ body {
   font-weight: bold;
   font-size: 20px;
   color: #28a745;
+}
+
+.flex-left-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px; /* space between image and text */
+}
+
+/* On small screens, stack vertically */
+@media (max-width: 640px) {
+  .flex-left-right {
+    flex-direction: column;
+  }
+
+  .small-img {
+    margin-bottom: 8px; /* spacing below image */
+  }
 }
 
 /*

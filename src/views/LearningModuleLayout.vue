@@ -2,11 +2,10 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import LearningModule from '@/components/LearningModule.vue'
+import Button from '@/components/UI/Button.vue'
 
 const router = useRouter()
 const route = useRoute()
-
-import Button from '@/components/UI/Button.vue'
 
 function startLearning() {
   router.push('/learning-module/introduction-to-scams')
@@ -64,9 +63,18 @@ function navigateToModule(route) {
 
 function navigateToSubModule(route) {
   router.push(`/learning-module/${route}`)
-  // Close mobile menu after navigation
   mobileMenuOpen.value = false
 }
+
+// First-time helper text
+// const showHelper = ref(true)
+// onMounted(() => {
+//   // auto-hide after 8 seconds
+//   const timer = setTimeout(() => {
+//     showHelper.value = false
+//   }, 8000)
+//   onUnmounted(() => clearTimeout(timer))
+// })
 </script>
 
 <template>
@@ -76,6 +84,14 @@ function navigateToSubModule(route) {
       v-if="windowWidth >= 1024"
       class="w-64 bg-blue-900 text-white flex-col fixed top-[72px] left-0 h-[calc(100vh-72px)] overflow-y-auto"
     >
+      <!-- Helper text (first-time only) -->
+      <!-- <p
+        v-if="showHelper"
+        class="text-sm text-gray-200 p-3 bg-blue-800 rounded mb-2"
+      >
+        Click any module below to start learning!
+      </p> -->
+
       <ul class="p-0">
         <li v-for="item in modules" :key="item.name" class="list-none">
           <!-- Foldable item -->
@@ -88,7 +104,6 @@ function navigateToSubModule(route) {
               <span>{{ openScamTypes ? '▲' : '▼' }}</span>
             </div>
 
-            <!-- Sub-items only when unfolded -->
             <ul v-if="openScamTypes" class="pl-4">
               <li
                 v-for="sub in scamTypeSubs"
@@ -113,6 +128,7 @@ function navigateToSubModule(route) {
 
     <!-- Mobile Dropdown Menu -->
     <div v-else class="w-full bg-blue-900 text-white fixed top-[72px] left-0 z-50">
+
       <button
         @click="toggleMobileMenu"
         class="w-full flex justify-between items-center px-4 py-3 bg-blue-800 focus:outline-none"
@@ -133,7 +149,6 @@ function navigateToSubModule(route) {
               <span>{{ openScamTypes ? '▲' : '▼' }}</span>
             </div>
 
-            <!-- Sub-items only when unfolded -->
             <ul v-if="openScamTypes" class="pl-6">
               <li
                 v-for="sub in scamTypeSubs"
@@ -160,20 +175,6 @@ function navigateToSubModule(route) {
     </div>
 
     <!-- Main content -->
-    <!-- <main
-      class="flex-1 flex flex-col items-center justify-center p-6"
-      :class="windowWidth >= 1024 ? 'lg:ml-64' : ''"
-    >
-      <img
-        src="@/assets/module.png"
-        alt="Get to Know Scam"
-        class="w-98 h-98 mb-6 mt-12 object-contain"
-      />
-
-      <h1 class="text-3xl font-bold text-black mb-4 text-center">GET TO KNOW SCAM</h1>
-      <Button :text="'GET STARTED'" :onClick="startLearning" />
-    </main> -->
-
     <main class="flex-1 p-6" :class="windowWidth >= 1024 ? 'lg:ml-64 pt-6' : 'pt-[120px]'">
       <LearningModule v-if="route.params.moduleName" :moduleName="route.params.moduleName" />
       <div v-else class="text-center py-12">
@@ -182,13 +183,21 @@ function navigateToSubModule(route) {
           alt="Get to Know Scam"
           class="w-98 h-98 mb-6 mt-12 object-contain"
         />
-        <!-- <h1 class="text-3xl font-bold text-gray-900 mb-4">Learning Modules</h1>
-        <p class="text-lg text-gray-600 mb-8">
-          Select a module from the sidebar to begin learning about scam detection and prevention.
-        </p> -->
         <h1 class="text-3xl font-bold text-black mb-4 text-center">GET TO KNOW SCAM</h1>
         <Button :text="'GET STARTED'" :onClick="startLearning" />
       </div>
     </main>
   </div>
 </template>
+
+<style scoped>
+/* Optional: add subtle pulse animation for helper text */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.text-gray-200 {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+</style>
