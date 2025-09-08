@@ -1,5 +1,5 @@
 <script setup>
-import GameCard from '@/components/GameCard.vue'
+import GameCard from '@/components/UI/GameCard.vue'
 import tfImg from '@/assets/picture/tf.png'
 import clueImg from '@/assets/picture/clue.png'
 import matchImg from '@/assets/picture/match.png'

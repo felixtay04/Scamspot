@@ -1,7 +1,6 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
-import scamDetectionRoutes from './routes/scam-detection.js'
 import simulationGamesRoutes from './routes/simulation-games.js'
 
 const app = express()
@@ -29,9 +28,6 @@ app.get('/health', (req, res) => {
 app.get('/', (req, res) => {
   res.send('Hello from Node.js!')
 })
-
-// Use the scam detection routes
-app.use('/api/scam-detection', scamDetectionRoutes)
 
 // Use the simulation games routes
 app.use('/api/simulation-games', simulationGamesRoutes)

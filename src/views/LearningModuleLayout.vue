@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import LearningModule from '@/components/LearningModule.vue'
+import LearningModule from '@/components/feature/LearningModule.vue'
 import Button from '@/components/UI/Button.vue'
 
 const router = useRouter()
@@ -66,15 +66,6 @@ function navigateToSubModule(route) {
   mobileMenuOpen.value = false
 }
 
-// First-time helper text
-// const showHelper = ref(true)
-// onMounted(() => {
-//   // auto-hide after 8 seconds
-//   const timer = setTimeout(() => {
-//     showHelper.value = false
-//   }, 8000)
-//   onUnmounted(() => clearTimeout(timer))
-// })
 </script>
 
 <template>

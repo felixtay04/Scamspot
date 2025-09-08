@@ -144,19 +144,27 @@ const attemptMatch = () => {
       }
     }, 1500)
   } else {
-    // Show mismatch feedback
-    feedbackMessage.value = 'Not a match! Try again ❌'
+    const encouragements = [
+      "Almost there! Try again.",
+      "Not quite, but you’re getting closer.",
+      "Keep going, you’ll get it.",
+      "Good attempt! Have another go."
+    ]
+    feedbackMessage.value = encouragements[Math.floor(Math.random() * encouragements.length)]
     isCorrectMatch.value = false
-
-    showFeedback.value = true
-    setTimeout(() => {
-      showFeedback.value = false
-    }, 1500)
   }
 
-  // Always clear selections after attempt
+  showFeedback.value = true
+  setTimeout(() => {
+    showFeedback.value = false
+  }, 1500)
+
   selectedScenario.value = null
   selectedClass.value = null
+
+  if (matches.value.length === gameData.value.count) {
+    gameCompleted.value = true
+  }
 }
 
 // Reset game
@@ -275,12 +283,18 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Feedback Message (Only for correct matches) -->
+      <!-- Feedback Message-->
       <div
-        v-if="showFeedback && isCorrectMatch"
-        class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 p-6 rounded-xl shadow-2xl bg-green-100 border-2 border-green-300"
+        v-if="showFeedback"
+        class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 p-6 rounded-xl shadow-2xl"
+        :class="isCorrectMatch
+          ? 'bg-green-100 border-2 border-green-300'
+          : 'bg-yellow-100 border-2 border-yellow-300'"
       >
-        <p class="text-xl font-semibold text-center text-green-800">
+        <p
+          class="text-xl font-semibold text-center"
+          :class="isCorrectMatch ? 'text-green-800' : 'text-yellow-800'"
+        >
           {{ feedbackMessage }}
         </p>
       </div>

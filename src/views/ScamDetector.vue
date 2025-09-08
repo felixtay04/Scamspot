@@ -62,14 +62,14 @@
         </div>
 
         <!-- QR Code Section -->
-        <div class="mt-10 flex flex-col items-center text-center uppercase text-xs">
+        <!-- <div class="mt-10 flex flex-col items-center text-center uppercase text-xs">
           <span class="mb-2 text-black font-medium max-w-24">
             Click this QR Code below to connect to your phone
           </span>
           <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
             <img class="w-12 h-12" src="@/assets/picture/qr_code_home.svg" />
           </div>
-        </div>
+        </div> -->
       </main>
     </div>
 
