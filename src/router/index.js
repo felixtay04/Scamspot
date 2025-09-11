@@ -81,7 +81,7 @@ router.beforeEach((to, from, next) => {
   const isAuthenticated = sessionStorage.getItem('scamspot_auth') === 'true'
 
   if (to.meta.requiresAuth && !isAuthenticated) {
-    next('/')
+    next(`/?redirect=${to.path}`);
   } else {
     next()
   }

@@ -7,6 +7,8 @@ const password = ref('')
 const errorMessage = ref('')
 const correctPassword = import.meta.env.VITE_APP_PASSWORD
 
+const DEFAULT_HOME_URL = '/home';
+
 onMounted(() => {
   // Hide header on password page
   const header = document.querySelector('header')
@@ -26,7 +28,14 @@ function handleSubmit() {
       header.style.display = 'block'
     }
 
-    router.push('/home')
+    let targetUrl = DEFAULT_HOME_URL;
+    // Check if URL contains "?redirect"
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get('redirect');
+    if (redirect) {
+      targetUrl = redirect;
+    }
+    router.push(targetUrl)
   } else {
     errorMessage.value = 'Incorrect password. Please try again.'
     password.value = ''

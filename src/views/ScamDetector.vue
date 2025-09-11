@@ -183,7 +183,7 @@
             Click this QR Code below to connect to your phone
           </span>
           <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
-            <img class="w-16 h-16" src="@/assets/picture/qr_code_home.svg" />
+            <img class="w-16 h-16" src="@/assets/picture/qr_code_detector.svg" />
           </div>
         </div>
       </main>
@@ -228,7 +228,7 @@
         <span class="block text-white font-light">To connect to your phone</span>
 
         <div class="qr_code_container p-3 flex flex-1 flex-col items-center">
-          <img class="max-h-72" src="@/assets/picture/qr_code_home.svg" />
+          <img class="max-h-72" src="@/assets/picture/qr_code_detector.svg" />
         </div>
 
         <button
