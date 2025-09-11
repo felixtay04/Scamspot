@@ -33,7 +33,6 @@ const route = useRoute()
         </RouterLink>
       </div>
 
-
       <!-- Desktop nav -->
       <nav class="hidden md:flex space-x-6">
         <RouterLink to="/home" class="hover:text-gray-300 transition duration-300">Home</RouterLink>
@@ -46,10 +45,13 @@ const route = useRoute()
         <RouterLink to="/simulation-games" class="hover:text-gray-300 transition duration-300"
           >Simulation Games</RouterLink
         >
+        <RouterLink to="/recommendation-guide" class="hover:text-gray-300 transition duration-300"
+          >Recommendation Guide</RouterLink
+        >
       </nav>
 
       <!-- Mobile menu button -->
-      <button class="md:hidden focus:outline-none" @click="toggleMenu">
+      <button class="md:hidden focus:outline-none z-[60]" @click="toggleMenu">
         <svg
           class="w-6 h-6"
           fill="none"
@@ -64,41 +66,55 @@ const route = useRoute()
         </svg>
       </button>
     </div>
-
-    <!-- Mobile nav menu -->
-    <nav
-      id="mobile-menu"
-      class="md:hidden bg-blue-800 overflow-hidden transition-all duration-300"
-      :style="{ maxHeight: menuHeight }"
-    >
-      <div class="flex flex-col p-4 space-y-2">
-        <RouterLink
-          to="/"
-          class="hover:text-gray-300 transition duration-300"
-          @click="menuOpen = false"
-          >Home</RouterLink
-        >
-        <RouterLink
-          to="/learning-module"
-          class="hover:text-gray-300 transition duration-300"
-          @click="menuOpen = false"
-          >Learning Module</RouterLink
-        >
-        <RouterLink
-          to="/scam-detector"
-          class="hover:text-gray-300 transition duration-300"
-          @click="menuOpen = false"
-          >Scam Detector</RouterLink
-        >
-        <RouterLink
-          to="/simulation-games"
-          class="hover:text-gray-300 transition duration-300"
-          @click="menuOpen = false"
-          >Simulation Games</RouterLink
-        >
-      </div>
-    </nav>
   </header>
+
+  <!-- Mobile nav menu - NOW POSITIONED AS OVERLAY -->
+  <nav
+    v-if="menuOpen"
+    id="mobile-menu"
+    class="md:hidden bg-blue-800 fixed top-[72px] left-0 w-full shadow-lg z-[999] transition-all duration-300"
+    :style="{ maxHeight: menuHeight }"
+  >
+    <div class="flex flex-col p-4 space-y-2">
+      <RouterLink
+        to="/home"
+        class="hover:text-gray-300 transition duration-300 text-white py-2"
+        @click="menuOpen = false"
+        >Home</RouterLink
+      >
+      <RouterLink
+        to="/learning-module"
+        class="hover:text-gray-300 transition duration-300 text-white py-2"
+        @click="menuOpen = false"
+        >Learning Module</RouterLink
+      >
+      <RouterLink
+        to="/scam-detector"
+        class="hover:text-gray-300 transition duration-300 text-white py-2"
+        @click="menuOpen = false"
+        >Scam Detector</RouterLink
+      >
+      <RouterLink
+        to="/simulation-games"
+        class="hover:text-gray-300 transition duration-300 text-white py-2"
+        @click="menuOpen = false"
+        >Simulation Games</RouterLink
+      >
+      <RouterLink
+        to="/recommendation-guide"
+        class="hover:text-gray-300 transition duration-300 text-white py-2"
+        @click="menuOpen = false"
+        >Recommendation Guide</RouterLink
+      >
+    </div>
+  </nav>
+
+  <!-- Backdrop overlay when menu is open -->
+  <div
+    v-if="menuOpen"
+    class="md:hidden fixed inset-0 bg-black bg-opacity-50 z-[998]"
+    @click="menuOpen = false"
+  ></div>
 
   <main class="mx-auto pt-[72px]">
     <RouterView />

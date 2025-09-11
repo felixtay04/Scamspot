@@ -7,6 +7,7 @@ import SimulationGames from '@/views/SimulationGames.vue'
 import TrueOrFalse from '@/views/game/TrueOrFalse.vue'
 import ChooseTheClue from '@/views/game/ChooseTheClue.vue'
 import ClickAndMatch from '@/views/game/ClickAndMatch.vue'
+import RecommendationGuide from '@/views/RecommendationGuide.vue'
 import NotFound from '@/views/NotFound.vue'
 
 const router = createRouter({
@@ -61,6 +62,12 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/recommendation-guide',
+      name: 'recommendationguide',
+      component: RecommendationGuide,
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'notfound',
       component: NotFound,
@@ -69,7 +76,7 @@ const router = createRouter({
   ],
 })
 
-// Route guard to check authentication
+//Route guard to check authentication
 router.beforeEach((to, from, next) => {
   const isAuthenticated = sessionStorage.getItem('scamspot_auth') === 'true'
 
@@ -79,5 +86,6 @@ router.beforeEach((to, from, next) => {
     next()
   }
 })
+
 
 export default router

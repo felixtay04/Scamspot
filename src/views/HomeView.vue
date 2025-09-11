@@ -7,6 +7,10 @@ const router = useRouter()
 function goToLearning() {
   router.push('/learning-module')
 }
+
+function goToDetector() {
+  router.push('/scam-detector')
+}
 </script>
 
 <template>
@@ -44,10 +48,16 @@ function goToLearning() {
       </h2>
 
       <p class="text-black mt-4 text-base md:text-lg lg:text-xl" style="max-width: 400px">
-        Simple and interactive way to learn and identify scam designed just for you.
+        Got a few minutes? Jump into our learning module and level-up your brain!
       </p>
 
-      <Button text="LEARN MORE" class="mt-6" :onClick="goToLearning" />
+      <Button text="LEARNING MODULE" class="mt-6" :onClick="goToLearning" />
+
+      <p class="text-black mt-4 text-base md:text-lg lg:text-xl" style="max-width: 400px">
+        In a rush? Run our scam detector for a quick scam check!
+      </p>
+
+      <Button text="SCAM DETECTOR" class="mt-6" :onClick="goToDetector" />
     </div>
 
     <!-- Mobile Layout (bottom overlay with lighter gradient) -->
@@ -68,11 +78,17 @@ function goToLearning() {
         Learn To Spot Scam
       </h2>
 
-      <p class="text-white text-sm mb-6 leading-relaxed max-w-xs mx-auto">
-        Simple and interactive way to learn and identify scam designed just for you.
+      <p class="text-white text-sm mb-4 leading-relaxed max-w-xs mx-auto">
+        Got a few minutes? Jump into our learning module and level-up your brain!
       </p>
 
-      <Button text="LEARN MORE" :onClick="goToLearning" />
+      <Button text="LEARNING MODULE" :onClick="goToLearning" class="mb-4"/>
+
+      <p class="text-white text-sm mb-4 leading-relaxed max-w-xs mx-auto">
+        In a rush? Run our scam detector for a quick scam check!
+      </p>
+
+      <Button text="SCAM DETECTOR" :onClick="goToDetector" />
     </div>
   </div>
 </template>

@@ -15,19 +15,28 @@
           v-model="inputText"
           @input="handleInput"
           @paste="handlePaste"
-          class="placeholder:text-center mt-5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
-          placeholder="Please insert text to check for scam"
+          class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
+          :placeholder="selectedType === 'SMS' ? 'Please insert SMS text to check for scam' : 'Please insert Email content to check for scam'"
           :disabled="isAnalyzing"
           :maxlength="MAX_INPUT_LENGTH"
         ></textarea>
 
-        <button
-          @click="analyzeText"
-          :disabled="isAnalyzing || !inputText.trim()"
-          class="mt-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
-        >
-          {{ isAnalyzing ? 'Analyzing...' : 'Analyze for Scam' }}
-        </button>
+        <!-- Split Buttons -->
+        <div class="flex mt-4 gap-2">
+          <button
+            @click="clearText"
+            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+          >
+            Clear
+          </button>
+          <button
+            @click="analyzeText"
+            :disabled="isAnalyzing || !inputText.trim()"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+          >
+            {{ isAnalyzing ? 'Analyzing...' : 'Analyze for Scam' }}
+          </button>
+        </div>
 
         <!-- Results Section -->
         <div v-if="result" class="mt-6">
@@ -61,6 +70,22 @@
           </div>
         </div>
 
+        <!-- User Guide Section -->
+        <div class="mt-6">
+          <p class="text-black font-bold text-center" style="font-family: 'League Spartan'">
+            Got scammed or identify new scam? Click the button below to go to user guide.
+          </p>
+          <div class="flex justify-center mt-3">
+            <button
+              @click="goToRecommendationGuide"
+              class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2 px-6 rounded-3xl transition-colors"
+              style="font-family: 'League Spartan'"
+            >
+              WHAT'S NEXT
+            </button>
+          </div>
+        </div>
+
         <!-- QR Code Section -->
         <!-- <div class="mt-10 flex flex-col items-center text-center uppercase text-xs">
           <span class="mb-2 text-black font-medium max-w-24">
@@ -82,19 +107,28 @@
           v-model="inputText"
           @input="handleInput"
           @paste="handlePaste"
-          class="placeholder:text-center mt-5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
-          placeholder="Please insert text to check for scam"
+          class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
+          :placeholder="selectedType === 'SMS' ? 'Please insert SMS text to check for scam' : 'Please insert Email content to check for scam'"
           :disabled="isAnalyzing"
           :maxlength="MAX_INPUT_LENGTH"
         ></textarea>
 
-        <button
-          @click="analyzeText"
-          :disabled="isAnalyzing || !inputText.trim()"
-          class="mt-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
-        >
-          {{ isAnalyzing ? 'Analyzing...' : 'Analyze for Scam' }}
-        </button>
+        <!-- Split Buttons -->
+        <div class="flex mt-4 gap-3">
+          <button
+            @click="clearText"
+            class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-3xl transition-colors"
+          >
+            Clear
+          </button>
+          <button
+            @click="analyzeText"
+            :disabled="isAnalyzing || !inputText.trim()"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold py-2 px-6 rounded-3xl transition-colors"
+          >
+            {{ isAnalyzing ? 'Analyzing...' : 'Analyze for Scam' }}
+          </button>
+        </div>
 
         <!-- Results Section -->
         <div v-if="result" class="mt-6">
@@ -127,9 +161,25 @@
           </div>
         </div>
 
+        <!-- User Guide Section -->
+        <div class="mt-6">
+          <p class="text-black font-bold text-center text-lg" style="font-family: 'League Spartan'">
+            Got scammed or identify new scam? Click the button below to go to user guide.
+          </p>
+          <div class="flex justify-center mt-4">
+            <button
+              @click="goToRecommendationGuide"
+              class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2 px-6 rounded-3xl transition-colors"
+              style="font-family: 'League Spartan'"
+            >
+              WHAT'S NEXT
+            </button>
+          </div>
+        </div>
+
         <!-- QR Code Section -->
         <div class="mt-10 flex flex-col items-center text-center uppercase text-sm">
-          <span class="mb-2 text-black font-medium max-w-32">
+          <span class="mb-2 text-black font-bold max-w-32" style="font-family: 'League Spartan'">
             Click this QR Code below to connect to your phone
           </span>
           <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
@@ -194,6 +244,8 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 // Security configuration
 const MAX_INPUT_LENGTH = 2000
@@ -312,6 +364,15 @@ const analyzeText = async () => {
 
 function onQRCodeClick() {
   showQRTutorialPage.value = 1
+}
+
+function clearText() {
+  inputText.value = ''
+  clearResults()
+}
+
+function goToRecommendationGuide() {
+  router.push('/recommendation-guide')
 }
 </script>
 
