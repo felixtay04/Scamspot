@@ -188,13 +188,13 @@ function goBack() {
         v-if="!isFirstPage"
         @click="previousPage"
         :class="[
-          'fixed top-1/2 -translate-y-1/2 z-10 bg-blue-600 shadow-lg border rounded-full p-3',
+          'fixed top-1/2 -translate-y-1/2 z-10 bg-blue-600 shadow-lg border rounded-full p-4',
           'hover:bg-blue-700 transition-all duration-200 hover:scale-110',
           'text-white hover:text-white',
           isSidebarVisible ? 'left-72' : 'left-4'
         ]"
       >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
@@ -202,9 +202,9 @@ function goBack() {
       <!-- Right Arrow -->
       <button
         @click="nextPage"
-        class="fixed right-4 top-1/2 -translate-y-1/2 z-10 bg-blue-600 shadow-lg border rounded-full p-3 hover:bg-blue-700 transition-all duration-200 hover:scale-110 text-white hover:text-white"
+        class="fixed right-4 top-1/2 -translate-y-1/2 z-10 bg-blue-600 shadow-lg border rounded-full p-4 hover:bg-blue-700 transition-all duration-200 hover:scale-110 text-white hover:text-white"
       >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
       </button>

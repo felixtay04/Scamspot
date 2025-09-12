@@ -180,7 +180,7 @@
         <!-- QR Code Section -->
         <div class="mt-10 flex flex-col items-center text-center uppercase text-sm">
           <span class="mb-2 text-black font-bold max-w-32" style="font-family: 'League Spartan'">
-            Click QR to connect phone
+            Click QR to paste from phone
           </span>
           <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
             <img class="w-16 h-16" src="@/assets/picture/qr_code_detector.svg" />
