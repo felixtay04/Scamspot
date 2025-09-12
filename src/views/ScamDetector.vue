@@ -73,7 +73,7 @@
         <!-- User Guide Section -->
         <div class="mt-6">
           <p class="text-black font-bold text-center" style="font-family: 'League Spartan'">
-            Got scammed or identify new scam? Click the button below to go to user guide.
+            Got scammed? Click below for next steps.
           </p>
           <div class="flex justify-center mt-3">
             <button
@@ -164,7 +164,7 @@
         <!-- User Guide Section -->
         <div class="mt-6">
           <p class="text-black font-bold text-center text-lg" style="font-family: 'League Spartan'">
-            Got scammed or identify new scam? Click the button below to go to user guide.
+            Got scammed? Click below for next steps.
           </p>
           <div class="flex justify-center mt-4">
             <button
@@ -180,7 +180,7 @@
         <!-- QR Code Section -->
         <div class="mt-10 flex flex-col items-center text-center uppercase text-sm">
           <span class="mb-2 text-black font-bold max-w-32" style="font-family: 'League Spartan'">
-            Click this QR Code below to connect to your phone
+            Click QR to connect phone
           </span>
           <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
             <img class="w-16 h-16" src="@/assets/picture/qr_code_detector.svg" />

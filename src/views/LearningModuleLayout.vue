@@ -2,14 +2,21 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import LearningModule from '@/components/feature/LearningModule.vue'
-import Button from '@/components/UI/Button.vue'
 
 const router = useRouter()
 const route = useRoute()
 
-function startLearning() {
-  router.push('/learning-module/introduction-to-scams')
+// Auto-start with first module if no module is selected
+function autoStartLearning() {
+  if (!route.params.moduleName) {
+    router.push('/learning-module/introduction-to-scams')
+  }
 }
+
+// Call auto-start on component mount
+onMounted(() => {
+  autoStartLearning()
+})
 
 // Track fold/unfold of "Understanding Scam Types"
 const openScamTypes = ref(false)
@@ -75,13 +82,6 @@ function navigateToSubModule(route) {
       v-if="windowWidth >= 1024"
       class="w-64 bg-blue-900 text-white flex-col fixed top-[72px] left-0 h-[calc(100vh-72px)] overflow-y-auto"
     >
-      <!-- Helper text (first-time only) -->
-      <!-- <p
-        v-if="showHelper"
-        class="text-sm text-gray-200 p-3 bg-blue-800 rounded mb-2"
-      >
-        Click any module below to start learning!
-      </p> -->
 
       <ul class="p-0">
         <li v-for="item in modules" :key="item.name" class="list-none">
@@ -167,28 +167,8 @@ function navigateToSubModule(route) {
 
     <!-- Main content -->
     <main class="flex-1 p-6" :class="windowWidth >= 1024 ? 'lg:ml-64 pt-6' : 'pt-[120px]'">
-      <LearningModule v-if="route.params.moduleName" :moduleName="route.params.moduleName" />
-      <div v-else class="text-center py-12">
-        <img
-          src="@/assets/picture/module.png"
-          alt="Get to Know Scam"
-          class="w-98 h-98 mb-6 mt-12 object-contain"
-        />
-        <h1 class="text-3xl font-bold text-black mb-4 text-center">GET TO KNOW SCAM</h1>
-        <Button :text="'GET STARTED'" :onClick="startLearning" />
-      </div>
+      <!-- Always show LearningModule component -->
+      <LearningModule :moduleName="route.params.moduleName || 'introduction-to-scams'" />
     </main>
   </div>
 </template>
-
-<style scoped>
-/* Optional: add subtle pulse animation for helper text */
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-.text-gray-200 {
-  animation: pulse 1.5s ease-in-out infinite;
-}
-</style>

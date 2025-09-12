@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 const props = defineProps({
@@ -16,6 +16,24 @@ const currentPage = ref(1)
 const moduleData = ref(null)
 const loading = ref(true)
 const error = ref(null)
+
+// Window width tracking for responsive arrows
+const windowWidth = ref(window.innerWidth)
+
+function handleResize() {
+  windowWidth.value = window.innerWidth
+}
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+})
+
+// Check if sidebar is visible (desktop view)
+const isSidebarVisible = computed(() => windowWidth.value >= 1024)
 
 // Dynamic import function
 async function loadModule(moduleName) {
@@ -134,7 +152,7 @@ function goBack() {
 </script>
 
 <template>
-  <div class="min-h-[calc(100vh-200px)]">
+  <div class="min-h-[calc(100vh-200px)] relative">
     <!-- Loading State -->
     <div v-if="loading" class="flex items-center justify-center h-64">
       <div class="text-center">
@@ -164,6 +182,33 @@ function goBack() {
 
     <!-- Main Content -->
     <div v-else class="max-w-4xl mx-auto">
+      <!-- Arrow Navigation -->
+      <!-- Left Arrow -->
+      <button
+        v-if="!isFirstPage"
+        @click="previousPage"
+        :class="[
+          'fixed top-1/2 -translate-y-1/2 z-10 bg-blue-600 shadow-lg border rounded-full p-3',
+          'hover:bg-blue-700 transition-all duration-200 hover:scale-110',
+          'text-white hover:text-white',
+          isSidebarVisible ? 'left-72' : 'left-4'
+        ]"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Right Arrow -->
+      <button
+        @click="nextPage"
+        class="fixed right-4 top-1/2 -translate-y-1/2 z-10 bg-blue-600 shadow-lg border rounded-full p-3 hover:bg-blue-700 transition-all duration-200 hover:scale-110 text-white hover:text-white"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
       <!-- Header with progress -->
       <div class="bg-white shadow-sm border rounded-lg mb-6">
         <div class="px-6 py-4">
