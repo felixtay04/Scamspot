@@ -30,11 +30,11 @@ binary_class_mapping = binary_saved["class_mapping"]
 # ======================
 # Load SMS and Email models
 # ======================
-sms_saved = joblib.load("backend/model/saved_model/message_scam_classifier.pkl")
+sms_saved = joblib.load("backend/model/saved_model/message_scam_classifier.joblib")
 sms_pipeline = sms_saved["pipeline"]
 sms_class_mapping = sms_saved["class_mapping"]
 
-email_saved = joblib.load("backend/model/saved_model/email_scam_classifier.pkl")
+email_saved = joblib.load("backend/model/saved_model/email_fraud_classifier_v2.joblib")
 email_pipeline = email_saved["pipeline"]
 email_class_mapping = email_saved["class_mapping"]
 
