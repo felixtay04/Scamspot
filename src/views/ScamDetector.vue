@@ -7,8 +7,13 @@
     />
 
     <!-- Mobile view -->
-    <div class="flex md:hidden relative mt-10 z-10 flex-col justify-center h-full items-center px-4">
-      <main class="flex-1 flex flex-col w-full max-w-lg" v-bind:class="{ 'opacity-30': showQRTutorialPage }">
+    <div
+      class="flex md:hidden relative mt-10 z-10 flex-col justify-center h-full items-center px-4"
+    >
+      <main
+        class="flex-1 flex flex-col w-full max-w-lg"
+        v-bind:class="{ 'opacity-30': showQRTutorialPage }"
+      >
         <h1 class="text-3xl font-bold text-black mb-4 text-center">SCAM DETECTION MODEL</h1>
 
         <textarea
@@ -16,7 +21,11 @@
           @input="handleInput"
           @paste="handlePaste"
           class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
-          :placeholder="selectedType === 'SMS' ? 'Please insert SMS text to check for scam' : 'Please insert Email content to check for scam'"
+          :placeholder="
+            selectedType === 'SMS'
+              ? 'Please insert SMS text to check for scam'
+              : 'Please insert Email content to check for scam'
+          "
           :disabled="isAnalyzing"
           :maxlength="MAX_INPUT_LENGTH"
         ></textarea>
@@ -59,8 +68,7 @@
           v-if="errorMessage"
           class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-3xl"
           v-html="sanitizeHtml(errorMessage)"
-        >
-        </div>
+        ></div>
 
         <!-- Info -->
         <div class="mt-10">
@@ -100,15 +108,27 @@
 
     <!-- Desktop/Tablet view -->
     <div class="hidden md:flex relative mt-10 z-10 flex-col justify-center h-full items-center">
-      <main class="flex-1 flex flex-col w-full max-w-2xl lg:w-3/6" v-bind:class="{ 'opacity-30': showQRTutorialPage }">
-        <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-black mb-4 text-center" style="font-family: 'League Spartan'; font-size: clamp(28px, 5vw, 48px)">SCAM DETECTION MODEL</h1>
+      <main
+        class="flex-1 flex flex-col w-full max-w-2xl lg:w-3/6"
+        v-bind:class="{ 'opacity-30': showQRTutorialPage }"
+      >
+        <h1
+          class="text-3xl md:text-4xl lg:text-5xl font-bold text-black mb-4 text-center"
+          style="font-family: 'League Spartan'; font-size: clamp(28px, 5vw, 48px)"
+        >
+          SCAM DETECTION MODEL
+        </h1>
 
         <textarea
           v-model="inputText"
           @input="handleInput"
           @paste="handlePaste"
           class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
-          :placeholder="selectedType === 'SMS' ? 'Please insert SMS text to check for scam' : 'Please insert Email content to check for scam'"
+          :placeholder="
+            selectedType === 'SMS'
+              ? 'Please insert SMS text to check for scam'
+              : 'Please insert Email content to check for scam'
+          "
           :disabled="isAnalyzing"
           :maxlength="MAX_INPUT_LENGTH"
         ></textarea>
@@ -151,13 +171,13 @@
           v-if="errorMessage"
           class="mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-3xl"
           v-html="sanitizeHtml(errorMessage)"
-        >
-        </div>
+        ></div>
 
         <!-- Info -->
         <div class="mt-10">
           <div class="bg-blue-900 text-white p-2.5 rounded-3xl">
-            The Scam Detection Model is an AI-powered tool designed to identify scam messages and reduce your risk of falling victim to fraud.
+            The Scam Detection Model is an AI-powered tool designed to identify scam messages and
+            reduce your risk of falling victim to fraud.
           </div>
         </div>
 
@@ -182,7 +202,10 @@
           <span class="mb-2 text-black font-bold max-w-32" style="font-family: 'League Spartan'">
             Click QR to paste from phone
           </span>
-          <div @click="onQRCodeClick" class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors">
+          <div
+            @click="onQRCodeClick"
+            class="bg-blue-900 p-2 rounded cursor-pointer hover:bg-blue-800 transition-colors"
+          >
             <img class="w-16 h-16" src="@/assets/picture/qr_code_detector.svg" />
           </div>
         </div>
@@ -199,23 +222,182 @@
         class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
         v-show="showQRTutorialPage === 1"
       >
-        <span class="block mt-10">Open your camera application in your phone</span>
+        <div class="py-3">
+          <span class="block">Open your camera application in your phone</span>
 
-        <div class="camera-icons flex flex-1 mt-10">
-          <img class="small-img" src="@/assets/picture/camera_icon_1.png" />
-          <img class="small-img" src="@/assets/picture/camera_icon_2.png" />
-          <img class="small-img" src="@/assets/picture/camera_icon_3.png" />
+          <div class="camera-icons flex flex-1 mt-10">
+            <img class="small-img" src="@/assets/picture/camera_icon_1.png" />
+            <img class="small-img" src="@/assets/picture/camera_icon_2.png" />
+            <img class="small-img" src="@/assets/picture/camera_icon_3.png" />
+          </div>
+
+          <span class="block mt-10">Usually it looks like icons above</span>
+
+          <div class="text-center">
+            <button
+              @click="showQRTutorialPage = qrTutorialTotalPages"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Skip
+            </button>
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage + 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Next
+            </button>
+          </div>
         </div>
+      </div>
 
-        <span class="block mt-10">Usually it looks like icons above</span>
+      <!-- QR code tutorial page 2 -->
+      <div
+        class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
+        v-show="showQRTutorialPage === 2"
+      >
+        <div class="py-3">
+          <span class="block">Scan the <strong>QR code</strong></span>
 
-        <div class="text-center">
-          <button
-            @click="showQRTutorialPage = qrTutorialTotalPages"
-            class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+          <div class="flex flex-1">
+            <img src="@/assets/picture/qr_tutorial_search.png" />
+          </div>
+
+          <div class="text-center">
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage - 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Back
+            </button>
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage + 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR code tutorial page 3 -->
+      <div
+        class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
+        v-show="showQRTutorialPage === 3"
+      >
+        <div class="py-3">
+          <span class="block">Then, it will directly open our website in your phone</span>
+
+          <div class="flex flex-1">
+            <img src="@/assets/picture/qr_tutorial_web_phone.png" />
+          </div>
+
+          <div class="text-center">
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage - 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Back
+            </button>
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage + 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR code tutorial page 4 -->
+      <div
+        class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
+        v-show="showQRTutorialPage === 4"
+      >
+        <div class="py-3">
+          <span class="block"
+            >If you want to copy the scam message from your phone, click and hold the text box that
+            has no text around it.</span
           >
-            Next
-          </button>
+
+          <div class="flex flex-1">
+            <img src="@/assets/picture/qr_tutorial_phone_copy.png" />
+          </div>
+
+          <div class="text-center">
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage - 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Back
+            </button>
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage + 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR code tutorial page 5 -->
+      <div
+        class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
+        v-show="showQRTutorialPage === 5"
+      >
+        <div class="py-3">
+          <span class="block"
+            >It will show the menu bar. After that, click the copy option from your phone. Then it
+            will copy the text</span
+          >
+
+          <div class="flex flex-1">
+            <img src="@/assets/picture/qr_tutorial_phone_menubar.png" />
+          </div>
+
+          <div class="text-center">
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage - 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Back
+            </button>
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage + 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR code tutorial page 6 -->
+      <div
+        class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
+        v-show="showQRTutorialPage === 6"
+      >
+        <div class="py-3">
+          <span class="block">Go back to our web page, and paste the text in the text box.</span>
+
+          <div class="flex flex-1">
+            <img src="@/assets/picture/qr_tutorial_web_paste.png" />
+          </div>
+
+          <div class="text-center">
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage - 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Back
+            </button>
+            <button
+              @click="showQRTutorialPage = showQRTutorialPage + 1"
+              class="mt-4 mx-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-3xl transition-colors"
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
 
@@ -256,7 +438,7 @@ const result = ref(null)
 const errorMessage = ref('')
 
 // Track whether QR code tutorial is active; value of 0 indicates not shown
-const qrTutorialTotalPages = 5
+const qrTutorialTotalPages = 7
 const showQRTutorialPage = ref(0)
 
 // FastAPI URL Beanstalk
@@ -329,7 +511,7 @@ const analyzeText = async () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest'
+        'X-Requested-With': 'XMLHttpRequest',
       },
       body: JSON.stringify({ text: sanitizedText }),
     })
