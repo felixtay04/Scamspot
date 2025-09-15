@@ -5,6 +5,7 @@ from .deps import get_model
 from .schemas import PredictRequest, PredictResponse, TopWord
 import joblib
 import numpy as np
+from lime.lime_text import LimeTextExplainer
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
@@ -38,38 +39,45 @@ email_saved = joblib.load("backend/model/saved_model/email_fraud_classifier_v2.j
 email_pipeline = email_saved["pipeline"]
 email_class_mapping = email_saved["class_mapping"]
 
-def predict_with_pipeline(pipeline, class_mapping, message: str, top_n: int = 5) -> Tuple[str, float, List[TopWord]]:
-    """Predict scam label, probability, and extract top contributing words."""
+# LIME Explainer for Email
+email_explainer = LimeTextExplainer(class_names=list(email_class_mapping.values()))
 
-    # Transform message through pipeline up to TF-IDF
-    # Extract the classifier and the TF-IDF vectorizer
+
+def predict_with_pipeline_sms(pipeline, class_mapping, message: str, top_n: int = 5) -> Tuple[str, float, List[str]]:
+    """Predict scam label, probability, and extract top contributing words (SMS)."""
     clf = pipeline.named_steps['clf']
     tfidf = pipeline.named_steps['features'].named_transformers_['text'].named_steps['tfidf']
 
-    # Get prediction
+    # Prediction
     pred_class_idx = pipeline.predict([message])[0]
     pred_class_name = class_mapping[pred_class_idx]
-
-    # Get class probabilities
     proba = pipeline.predict_proba([message])[0][pred_class_idx]
-    #proba_dict = {class_mapping[i]: round(float(p), 4) for i, p in enumerate(proba)}
 
-    # Get TF-IDF vector for this message
+    # Contributions
     X_tfidf = tfidf.transform(pipeline.named_steps['features'].transform([message])[:, 0])
-    # Get feature names
     feature_names = np.array(tfidf.get_feature_names_out())
-    # Get coefficients for the predicted class
     class_coef = clf.coef_[pred_class_idx]
-
-    # Compute contribution (coef * TF-IDF value)
     contributions = X_tfidf.toarray()[0] * class_coef
 
-    # Get top N contributing words
     top_idx = contributions.argsort()[::-1][:top_n]
-    top_words = [
-        TopWord(word=feature_names[i], contribution=round(float(contributions[i]), 4))
-        for i in top_idx if contributions[i] != 0
-    ]
+    top_words = [feature_names[i] for i in top_idx if contributions[i] != 0]
+
+    return pred_class_name, round(float(proba), 4), top_words
+
+
+def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: int = 5) -> Tuple[str, float, List[str]]:
+    """Predict scam label, probability, and extract top contributing words using LIME (Email)."""
+    pred_class_idx = pipeline.predict([message])[0]
+    pred_class_name = class_mapping[pred_class_idx]
+    proba = pipeline.predict_proba([message])[0][pred_class_idx]
+
+    # LIME
+    exp = email_explainer.explain_instance(
+        message,
+        pipeline.predict_proba,
+        num_features=top_n
+    )
+    top_words = [word for word, _ in exp.as_list()[:top_n]]
 
     return pred_class_name, round(float(proba), 4), top_words
 
@@ -77,21 +85,21 @@ def predict_with_pipeline(pipeline, class_mapping, message: str, top_n: int = 5)
 @app.post("/predict", response_model=PredictResponse)
 def predict(payload: PredictRequest, model: Any = Depends(get_model)):
     try:
-        # Step 1: Determine context (SMS or Email)
+        # Step 1: Context (SMS / Email)
         context_idx = binary_pipeline.predict([payload.text])[0]
         context = binary_class_mapping[context_idx]
 
-        # Step 2: Choose correct model
+        # Step 2: Choose model + explanation
         if context == "SMS":
-            pred, confidence, top_words = predict_with_pipeline(sms_pipeline, sms_class_mapping, payload.text)
+            pred, confidence, top_words = predict_with_pipeline_sms(sms_pipeline, sms_class_mapping, payload.text)
         else:
-            pred, confidence, top_words = predict_with_pipeline(email_pipeline, email_class_mapping, payload.text)
+            pred, confidence, top_words = predict_with_pipeline_email(email_pipeline, email_class_mapping, payload.text)
 
         return PredictResponse(
             context=context,
             label=pred,
             confidence=confidence,
-            top_words=top_words
+            top_words=[TopWord(word=w, contribution=None) for w in top_words]  # only words
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Prediction error: {e}")
