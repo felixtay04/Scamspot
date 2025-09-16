@@ -63,7 +63,7 @@ class EmailFraudClassifierTrainer:
         self.model_path = model_path
 
         # Map labels for readability
-        self.class_mapping = {0: "ham", 1: "scam"}
+        self.class_mapping = {0: "legitimate", 1: "scam"}
 
         # Define pipeline with MLP
         self.pipeline = Pipeline([

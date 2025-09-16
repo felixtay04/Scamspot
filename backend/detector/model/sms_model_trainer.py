@@ -63,7 +63,7 @@ class Message_ScamClassifierTrainer:
         self.model_path = model_path
 
         # Class mapping for reference (optional)
-        self.class_mapping = {0: "ham", 1: "spam", 2: "smishing"}
+        self.class_mapping = {0: "legitimate", 2: "scam"}
 
         # Define pipeline
         self.pipeline = Pipeline([
@@ -78,10 +78,11 @@ class Message_ScamClassifierTrainer:
         df = pd.read_sql(query, engine)
 
         # Downsample label = 0 to 1500 rows
-        df_label_0 = df[df['label'] == 0].sample(n=1500, random_state=50)
-        df_label_1_2 = df[df['label'].isin([1, 2])]
+        df_label_0 = df[df['label'] == 0].sample(n=2000, random_state=50)
+        # df_label_1_2 = df[df['label'].isin([1, 2])]
+        df_label_2 = df[df['label'] == 2]
 
-        df_balanced = pd.concat([df_label_0, df_label_1_2]).sample(frac=1, random_state=50)  # shuffle
+        df_balanced = pd.concat([df_label_0, df_label_2]).sample(frac=1, random_state=50)  # shuffle
         return df_balanced
 
 
@@ -115,6 +116,6 @@ class Message_ScamClassifierTrainer:
 # Train
 if __name__ == "__main__":
     trainer = Message_ScamClassifierTrainer(DATABASE_URL)
-    df = trainer.load_data("SELECT label, text FROM accumulated_training_data")
+    df = trainer.load_data("SELECT label, text FROM accumulated_training_data WHERE label in (0, 2)")
     trainer.train(df)
     trainer.save_model()
