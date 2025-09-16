@@ -11,7 +11,6 @@ class TopWord(BaseModel):
     contribution: float
 
 class PredictResponse(BaseModel):
-    context: str            # "SMS" or "Email"
     label: str              # "Ham/Legitimate", "Spam", Scam" 
     confidence: float       # Probability of prediction
     top_words: List[TopWord]

@@ -96,7 +96,6 @@ def predict(payload: PredictRequest, model: Any = Depends(get_model)):
             pred, confidence, top_words = predict_with_pipeline_email(email_pipeline, email_class_mapping, payload.text)
 
         return PredictResponse(
-            context=context,
             label=pred,
             confidence=confidence,
             top_words=[TopWord(word=w, contribution=None) for w in top_words]  # only words
