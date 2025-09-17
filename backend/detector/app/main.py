@@ -58,7 +58,6 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
 import __main__
 setattr(__main__, "TextPreprocessor", TextPreprocessor)
 # end shim 
-import numpy as np
 
 def _confidence_for_pred(pipeline, pred_raw, probas) -> float:
     """Return P(pred_raw | x) by aligning to clf.classes_; fallback to max(probas)."""
@@ -104,80 +103,41 @@ email_class_mapping = email_saved["class_mapping"]
 # LIME Explainer for Email
 email_explainer = LimeTextExplainer(class_names=list(email_class_mapping.values()))
 
-# Compute max probability and resolve label name
-def _resolve_label_name(pred_raw, class_mapping):
-    """
-    Return a display label regardless of how class_mapping is stored.
-    Supports dict[int->str], dict[str->int], list/tuple[str].
-    """
-    if isinstance(class_mapping, dict):
-        # int -> str
-        if pred_raw in class_mapping:
-            return class_mapping[pred_raw]
-        # str -> int (mapping is reversed)
-        if isinstance(pred_raw, str):
-            return pred_raw
-        # fallback
-        return str(pred_raw)
-    if isinstance(class_mapping, (list, tuple)):
-        try:
-            return class_mapping[int(pred_raw)]
-        except Exception:
-            return str(pred_raw)
-    return str(pred_raw)
 
-def predict_with_pipeline_sms(
-    pipeline, class_mapping, message: str, top_n: int = 5
-) -> Tuple[str, float, List[Tuple[str, float]]]:
+def predict_with_pipeline_sms(pipeline, class_mapping, message: str, top_n: int = 5) -> Tuple[str, float, List[Tuple[str, float]]]:
+    clf = pipeline.named_steps['clf']
+    tfidf = pipeline.named_steps['tfidf'] 
+
     pred_raw = pipeline.predict([message])[0]
     probas = pipeline.predict_proba([message])[0]
-
-    # safer confidence lookup
     confidence = _confidence_for_pred(pipeline, pred_raw, probas)
+    pred_class = class_mapping[pred_raw]
 
-    pred_class_name = (
-        class_mapping[pred_raw]
-        if isinstance(class_mapping, dict)
-        else class_mapping[pred_raw]
-    )
+    # contribution = TF-IDF * coef
+    X_tfidf = tfidf.transform([message])
+    feature_names = np.array(tfidf.get_feature_names_out())
+    contributions = X_tfidf.toarray()[0] * clf.coef_[0]
 
-    pairs: List[Tuple[str, float]] = []
-    try:
-        explainer = LimeTextExplainer(
-            class_names=list(class_mapping.values())
-            if isinstance(class_mapping, dict)
-            else list(class_mapping)
-        )
-        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n)
-        pairs = [(w, float(score)) for (w, score) in exp.as_list()[:top_n]]
-    except Exception:
-        pairs = []
+    top_idx = contributions.argsort()[::-1][:top_n]
+    top_words = [(feature_names[i], float(contributions[i])) for i in top_idx if contributions[i] != 0]
 
-    return pred_class_name, round(confidence, 4), pairs
+    return pred_class, round(confidence,4), top_words
 
 
-def predict_with_pipeline_email(
-    pipeline, class_mapping, message: str, top_n: int = 5
-) -> Tuple[str, float, List[Tuple[str, float]]]:
+def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: int = 5) -> Tuple[str, float, List[Tuple[str, float]]]:
     pred_raw = pipeline.predict([message])[0]
     probas = pipeline.predict_proba([message])[0]
-
     confidence = _confidence_for_pred(pipeline, pred_raw, probas)
+    pred_class = class_mapping[pred_raw]
 
-    pred_class_name = (
-        class_mapping[pred_raw]
-        if isinstance(class_mapping, dict)
-        else class_mapping[pred_raw]
-    )
-
-    pairs: List[Tuple[str, float]] = []
+    top_words: List[Tuple[str,float]] = []
     try:
-        exp = email_explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n)
-        pairs = [(w, float(score)) for (w, score) in exp.as_list()[:top_n]]
+        exp = email_explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=10000)
+        top_words = [(word, float(weight)) for word, weight in exp.as_list()[:top_n]]
     except Exception:
-        pairs = []
+        top_words = []
 
-    return pred_class_name, round(confidence, 4), pairs
+    return pred_class, round(confidence,4), top_words
 
 
 @app.post("/predict", response_model=PredictResponse)
