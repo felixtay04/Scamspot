@@ -60,6 +60,7 @@
             </h3>
             <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
             <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
+            <p class="text-sm mt-1">Detected as: {{ result.context }}</p>
           </div>
         </div>
 
@@ -163,6 +164,7 @@
             </h3>
             <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
             <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
+            <p class="text-sm mt-1">Detected as: {{ result.context }}</p>
           </div>
         </div>
 
@@ -534,6 +536,7 @@ const analyzeText = async () => {
         ? 'This looks like a scam message based on the model.'
         : 'This appears legitimate based on the model.',
       confidence: Math.max(0, Math.min(1, data.confidence)),
+      context: data.context || 'Unknown',
     }
   } catch (error) {
     console.error('Analysis error:', error)
