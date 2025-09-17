@@ -1,6 +1,16 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import lotteryBanner from '@/assets/picture/lottery_banner.png'
+import microsoftBanner from '@/assets/picture/microsoft_banner.png'
+import fundBanner from '@/assets/picture/fund_banner.png'
+
+
+const imageMap = {
+  'lottery_banner.png': lotteryBanner,
+  'microsoft_banner.png': microsoftBanner,
+  'fund_banner.png': fundBanner
+}
 
 const router = useRouter()
 
@@ -17,6 +27,8 @@ const goBack = () => {
   router.push('/simulation-games')
 }
 
+
+
 // Load game data
 const loadGameData = async () => {
   try {
@@ -31,6 +43,16 @@ const loadGameData = async () => {
   }
 }
 
+const injectImages = (html) => {
+  return html.replace(/src=['"]([^'"]+)['"]/g, (match, filename) => {
+    const imageSrc = imageMap[filename]
+    if (imageSrc) {
+      // Add CSS classes to control size
+      return `src="${imageSrc}" class="max-w-2xl h-auto max-h-96 object-contain"`
+    }
+    return match
+  })
+}
 const buildAllContent = () => {
   if (!currentQuestion.value) return
 
@@ -71,7 +93,8 @@ const buildAllContent = () => {
       }
     })
 
-    processedContent.value[field] = text
+    // processedContent.value[field] = text
+    processedContent.value[field] = injectImages(text)
   })
 }
 
@@ -98,6 +121,7 @@ const handleClick = (event) => {
   target.classList.add(area.is_red_flag ? 'bg-green-200' : 'bg-red-200')
 }
 
+
 // Next question
 const nextQuestion = () => {
   if (!selectedArea.value?.is_red_flag) {
@@ -114,7 +138,9 @@ const nextQuestion = () => {
   }
 }
 
-// Restart game
+
+
+//Restart game
 const restartGame = () => {
   currentIndex.value = 0
   selectedArea.value = null
@@ -212,7 +238,7 @@ onMounted(() => {
       <!-- <h2 class="text-2xl font-bold text-gray-800 mb-4">Game Complete!</h2>
       <div class="text-4xl font-bold mb-4 text-blue-600">{{ questions.length }} questions completed</div> -->
 
-                  <h2
+            <h2
               class="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 text-gray-800"
               style="font-family: 'League Spartan'"
             >
@@ -246,4 +272,5 @@ onMounted(() => {
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
+
 </style>
