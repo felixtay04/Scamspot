@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import joblib
 import numpy as np
+from pathlib import Path
 
 # Define input schema
 class ScamInput(BaseModel):
@@ -11,8 +12,9 @@ class ScamInput(BaseModel):
 app = FastAPI()
 
 # Load trained model
-saved = joblib.load("backend/model/saved_model/message_scam_classifier.pkl")
-pipeline = saved["pipeline"]
+HERE = Path(__file__).resolve().parent
+MODEL_PATH = HERE / "saved_model" / "message_scam_classifier.pkl"
+saved = joblib.load(MODEL_PATH)pipeline = saved["pipeline"]
 class_mapping = saved["class_mapping"]
 
 @app.post("/predict")
