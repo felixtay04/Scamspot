@@ -7,6 +7,9 @@ import numpy as np
 from lime.lime_text import LimeTextExplainer
 from pathlib import Path
 import os
+import re, nltk
+from sklearn.base import BaseEstimator, TransformerMixin
+
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
 app.add_middleware(
@@ -22,9 +25,6 @@ def health():
     return {"status": "ok"}
 
 # Shim to load pickles that reference __main__.TextPreprocessor
-import re, nltk
-from sklearn.base import BaseEstimator, TransformerMixin
-
 try:
     from nltk.stem import WordNetLemmatizer
     from nltk.corpus import stopwords
@@ -72,12 +72,10 @@ def _confidence_for_pred(pipeline, pred_raw, probas) -> float:
         pass
     return float(np.max(probas))
 
-# Path to backend/detector/model/saved_model/
-HERE = Path(__file__).resolve()
-BACKEND_DIR = HERE.parents[1]                 # backend/detector
-MODEL_DIR = BACKEND_DIR / "model" / "saved_model"
+# Path to .../app/saved_model relative to this file
+HERE = Path(__file__).resolve().parent        # app
+MODEL_DIR = HERE / "saved_model"
 
-# Allow override via env vars, fallback to local files
 BIN_PATH   = os.getenv("MODEL_PATH_ROUTER", str(MODEL_DIR / "context_binary_classifier.pkl"))
 SMS_PATH   = os.getenv("MODEL_PATH_SMS",    str(MODEL_DIR / "message_scam_classifier.joblib"))
 EMAIL_PATH = os.getenv("MODEL_PATH_EMAIL",  str(MODEL_DIR / "email_fraud_classifier_v2.joblib"))
