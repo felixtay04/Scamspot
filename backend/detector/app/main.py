@@ -22,7 +22,7 @@ app.add_middleware(
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"ok": True}
 
 # Shim to load pickles that reference __main__.TextPreprocessor
 try:
@@ -79,6 +79,19 @@ MODEL_DIR = HERE / "saved_model"
 BIN_PATH   = os.getenv("MODEL_PATH_ROUTER", str(MODEL_DIR / "context_binary_classifier.pkl"))
 SMS_PATH   = os.getenv("MODEL_PATH_SMS",    str(MODEL_DIR / "message_scam_classifier.joblib"))
 EMAIL_PATH = os.getenv("MODEL_PATH_EMAIL",  str(MODEL_DIR / "email_fraud_classifier_v2.joblib"))
+
+# Hold models globally
+binary_pipeline = None
+binary_class_mapping = None
+sms_pipeline = None
+sms_class_mapping = None
+email_pipeline = None
+email_class_mapping = None
+
+def load_models_once():
+    global binary_pipeline, binary_class_mapping, sms_pipeline, sms_class_mapping, email_pipeline, email_class_mapping
+    if binary_pipeline is not None:
+        return  # already loaded
 
 # ======================
 # Load Binary Classifier (SMS vs Email)
@@ -166,6 +179,7 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(payload: PredictRequest):
+    load_models_once()
     try:
         # Router: 0 = Email, 1 = SMS (per your training)
         context_idx = binary_pipeline.predict([payload.text])[0]
