@@ -61,6 +61,24 @@
             <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
             <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
             <p class="text-sm mt-1">Detected as: {{ result.context }}</p>
+
+            <!-- Top signals -->
+            <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
+              <p class="text-sm font-semibold mb-2">Top signals:</p>
+              <div class="flex flex-wrap gap-2 justify-center">
+                <span
+                  v-for="tw in result.topWords"
+                  :key="tw.word + String(tw.contribution)"
+                  class="px-2 py-1 rounded-2xl bg-white/20"
+                  :title="`${tw.word}: ${typeof tw.contribution === 'number' ? tw.contribution.toFixed(3) : tw.contribution}`"
+                >
+                  {{ tw.word }}
+                  <span v-if="typeof tw.contribution === 'number'" class="opacity-80">
+                    ({{ tw.contribution.toFixed(2) }})
+                  </span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -165,6 +183,24 @@
             <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
             <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
             <p class="text-sm mt-1">Detected as: {{ result.context }}</p>
+
+            <!-- Top signals -->
+            <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
+              <p class="text-sm font-semibold mb-2">Top signals:</p>
+              <div class="flex flex-wrap gap-2 justify-center">
+                <span
+                  v-for="tw in result.topWords"
+                  :key="tw.word + String(tw.contribution)"
+                  class="px-2 py-1 rounded-2xl bg-white/20"
+                  :title="`${tw.word}: ${typeof tw.contribution === 'number' ? tw.contribution.toFixed(3) : tw.contribution}`"
+                >
+                  {{ tw.word }}
+                  <span v-if="typeof tw.contribution === 'number'" class="opacity-80">
+                    ({{ tw.contribution.toFixed(2) }})
+                  </span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -438,6 +474,7 @@ const inputText = ref('')
 const isAnalyzing = ref(false)
 const result = ref(null)
 const errorMessage = ref('')
+const selectedType = ref('SMS')
 
 // Track whether QR code tutorial is active; value of 0 indicates not shown
 const qrTutorialTotalPages = 7
@@ -529,7 +566,8 @@ const analyzeText = async () => {
       throw new Error('Invalid response format')
     }
 
-    const isScam = data.label === 'spam'
+    const norm = (data.label || '').toLowerCase()
+    const isScam = norm === 'scam' || norm === 'spam'
     result.value = {
       isScam,
       message: isScam
@@ -537,7 +575,10 @@ const analyzeText = async () => {
         : 'This appears legitimate based on the model.',
       confidence: Math.max(0, Math.min(1, data.confidence)),
       context: data.context || 'Unknown',
+      topWords: Array.isArray(data.top_words) ? data.top_words : [], // ← add this
     }
+    console.log('Predict response:', data) // optional debug
+
   } catch (error) {
     console.error('Analysis error:', error)
     errorMessage.value =

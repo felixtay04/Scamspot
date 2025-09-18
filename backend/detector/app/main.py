@@ -104,24 +104,50 @@ email_class_mapping = email_saved["class_mapping"]
 email_explainer = LimeTextExplainer(class_names=list(email_class_mapping.values()))
 
 
-def predict_with_pipeline_sms(pipeline, class_mapping, message: str, top_n: int = 5) -> Tuple[str, float, List[Tuple[str, float]]]:
-    clf = pipeline.named_steps['clf']
-    tfidf = pipeline.named_steps['tfidf'] 
-
+def predict_with_pipeline_sms(pipeline, class_mapping, message: str, top_n: int = 5):
+    # Predict + confidence (robust to {0,2} labels)
     pred_raw = pipeline.predict([message])[0]
     probas = pipeline.predict_proba([message])[0]
     confidence = _confidence_for_pred(pipeline, pred_raw, probas)
-    pred_class = class_mapping[pred_raw]
 
-    # contribution = TF-IDF * coef
-    X_tfidf = tfidf.transform([message])
+    # Human label
+    pred_name = class_mapping[pred_raw] if isinstance(class_mapping, dict) else class_mapping[pred_raw]
+
+    # Steps
+    preprocess = pipeline.named_steps.get('preprocess')
+    tfidf = pipeline.named_steps['tfidf']
+    clf = pipeline.named_steps['clf']
+
+    # Use the SAME preprocessing as training
+    cleaned = preprocess.transform([message]) if preprocess is not None else [message]
+    X = tfidf.transform(cleaned)                        # shape (1, n_features)
     feature_names = np.array(tfidf.get_feature_names_out())
-    contributions = X_tfidf.toarray()[0] * clf.coef_[0]
 
-    top_idx = contributions.argsort()[::-1][:top_n]
-    top_words = [(feature_names[i], float(contributions[i])) for i in top_idx if contributions[i] != 0]
+    # Coefs: handle binary vs multiclass safely
+    coefs = clf.coef_
+    if coefs.ndim == 1:
+        coefs = coefs.reshape(1, -1)
+    classes = clf.classes_
 
-    return pred_class, round(confidence,4), top_words
+    if coefs.shape[0] == 1:
+        # Binary LR stores one row (direction towards classes_[1])
+        coef_row = coefs[0].copy()
+        # If the predicted class is classes_[0], flip the sign so positive = evidence for the prediction
+        if pred_raw == classes[0]:
+            coef_row = -coef_row
+    else:
+        # Multiclass: pick the row for the predicted class
+        idx = int(np.where(classes == pred_raw)[0][0])
+        coef_row = coefs[idx]
+
+    # Per-feature contribution toward the predicted class
+    contrib = X.toarray()[0] * coef_row
+
+    # Take the strongest positive pushes toward the prediction
+    top_idx = np.argsort(contrib)[::-1]
+    top_pairs = [(feature_names[i], float(contrib[i])) for i in top_idx if contrib[i] > 0][:top_n]
+
+    return pred_name, round(float(confidence), 4), top_pairs
 
 
 def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: int = 5) -> Tuple[str, float, List[Tuple[str, float]]]:
