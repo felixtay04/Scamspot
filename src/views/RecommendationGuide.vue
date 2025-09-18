@@ -27,9 +27,9 @@
             <img src="@/assets/picture/stop.png" alt="Stop" class="h-32 sm:h-40 lg:h-64 object-contain"/>
           </div>
           <!-- Step box -->
-          <div class="flex-1 p-4 sm:p-6 bg-red-50 rounded-lg border-l-4 border-red-500">
+          <div class="flex-1 p-4 sm:p-6 bg-blue-50 rounded-lg border-l-4 border-blue-500">
             <div class="flex flex-col sm:flex-row sm:items-start space-y-3 sm:space-y-0 sm:space-x-4">
-              <div class="flex-shrink-0 w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              <div class="flex-shrink-0 w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
                 1
               </div>
               <div class="flex-1">
@@ -38,8 +38,8 @@
                   Cease all contact with the suspected scammer. Do not respond to calls, emails, texts, or messages.
                   Block their phone numbers and email addresses to prevent further contact.
                 </p>
-                <div class="bg-red-100 p-3 rounded">
-                  <p class="text-red-800 font-medium text-sm sm:text-base">⚠️ Important: Never provide additional personal or financial information!</p>
+                <div class="bg-blue-100 p-3 rounded">
+                  <p class="text-blue-800 font-medium text-sm sm:text-base">⚠️ Important: Never provide additional personal or financial information!</p>
                 </div>
               </div>
             </div>
@@ -51,9 +51,9 @@
           <div class="flex-shrink-0 flex justify-center lg:justify-start">
             <img src="@/assets/picture/secure.png" alt="Secure" class="h-32 sm:h-40 lg:h-64 object-contain"/>
           </div>
-          <div class="flex-1 p-4 sm:p-6 bg-orange-50 rounded-lg border-l-4 border-orange-500">
+          <div class="flex-1 p-4 sm:p-6 bg-blue-50 rounded-lg border-l-4 border-blue-500">
             <div class="flex flex-col sm:flex-row sm:items-start space-y-3 sm:space-y-0 sm:space-x-4">
-              <div class="flex-shrink-0 w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              <div class="flex-shrink-0 w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
                 2
               </div>
               <div class="flex-1">
@@ -75,9 +75,9 @@
           <div class="flex-shrink-0 flex justify-center lg:justify-start">
             <img src="@/assets/picture/document.png" alt="Document" class="h-32 sm:h-40 lg:h-64 object-contain"/>
           </div>
-          <div class="flex-1 p-4 sm:p-6 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+          <div class="flex-1 p-4 sm:p-6 bg-blue-50 rounded-lg border-l-4 border-blue-500">
             <div class="flex flex-col sm:flex-row sm:items-start space-y-3 sm:space-y-0 sm:space-x-4">
-              <div class="flex-shrink-0 w-10 h-10 bg-yellow-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              <div class="flex-shrink-0 w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
                 3
               </div>
               <div class="flex-1">
@@ -117,7 +117,7 @@
                     <ul class="text-blue-800 text-sm space-y-1">
                       <li>• ACCC Scamwatch</li>
                       <li>• Australian Cyber Security Centre</li>
-                      <li>• Local Police (if financial loss)</li>
+                      <li>• Local Police</li>
                     </ul>
                   </div>
                   <div class="bg-blue-100 p-4 rounded">
@@ -139,9 +139,9 @@
           <div class="flex-shrink-0 flex justify-center lg:justify-start">
             <img src="@/assets/picture/seek.png" alt="Seek" class="h-32 sm:h-40 lg:h-64 object-contain"/>
           </div>
-          <div class="flex-1 p-4 sm:p-6 bg-green-50 rounded-lg border-l-4 border-green-500">
+          <div class="flex-1 p-4 sm:p-6 bg-blue-50 rounded-lg border-l-4 border-blue-500">
             <div class="flex flex-col sm:flex-row sm:items-start space-y-3 sm:space-y-0 sm:space-x-4">
-              <div class="flex-shrink-0 w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
+              <div class="flex-shrink-0 w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto sm:mx-0">
                 5
               </div>
               <div class="flex-1">

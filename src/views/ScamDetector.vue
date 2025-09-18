@@ -20,12 +20,8 @@
           v-model="inputText"
           @input="handleInput"
           @paste="handlePaste"
-          class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
-          :placeholder="
-            selectedType === 'SMS'
-              ? 'Please insert SMS text to check for scam'
-              : 'Please insert Email content to check for scam'
-          "
+          class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[150px] max-h-[400px] resize-y overflow-auto"
+          :placeholder="'Please insert SMS text or email content to check for scam'"
           :disabled="isAnalyzing"
           :maxlength="MAX_INPUT_LENGTH"
         ></textarea>
@@ -52,18 +48,24 @@
           <div
             :class="[
               'text-white p-4 rounded-3xl text-center',
-              result.isScam ? 'bg-red-600' : 'bg-green-600',
+              result.riskLevel === 'SAFE' ? 'bg-green-600' :
+              result.riskLevel === 'CAUTION' ? 'bg-yellow-600' : 'bg-red-600'
             ]"
           >
             <h3 class="font-bold text-lg mb-2">
-              {{ result.isScam ? '⚠️ SCAM DETECTED' : '✅ APPEARS LEGITIMATE' }}
+              {{ result.riskLevel === 'SAFE' ? '✅ APPEARS LEGITIMATE' :
+                result.riskLevel === 'CAUTION' ? '⚠️ BE CAREFUL!' :
+                '🚨SCAM DETECTED' }}
             </h3>
-            <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
-            <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
-            <p class="text-sm mt-1">Detected as: {{ result.context }}</p>
+            <p class="mb-2">
+              {{ result.riskLevel === 'SAFE' ? 'This message appears safe. You can likely trust it.' :
+                result.riskLevel === 'CAUTION' ? 'This message needs your attention. Double-check before clicking anything or sharing personal information.' :
+                'This message is very suspicious! Do NOT click any links, download anything, or give out your personal information.' }}
+            </p>
+            <!-- <p class="text-sm mt-1">Detected as: {{ result.context }}</p> -->
 
             <!-- Top signals -->
-            <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
+            <!-- <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
               <p class="text-sm font-semibold mb-2">Top signals:</p>
               <div class="flex flex-wrap gap-2 justify-center">
                 <span
@@ -78,7 +80,7 @@
                   </span>
                 </span>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
 
@@ -142,12 +144,8 @@
           v-model="inputText"
           @input="handleInput"
           @paste="handlePaste"
-          class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[100px]"
-          :placeholder="
-            selectedType === 'SMS'
-              ? 'Please insert SMS text to check for scam'
-              : 'Please insert Email content to check for scam'
-          "
+          class="placeholder:text-center mt-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-3xl focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 min-h-[150px] max-h-[400px] resize-y overflow-auto"
+          :placeholder="'Please insert SMS text or email content to check for scam'"
           :disabled="isAnalyzing"
           :maxlength="MAX_INPUT_LENGTH"
         ></textarea>
@@ -169,23 +167,27 @@
           </button>
         </div>
 
-        <!-- Results Section -->
+         <!-- Results Section -->
         <div v-if="result" class="mt-6">
           <div
             :class="[
               'text-white p-4 rounded-3xl text-center',
-              result.isScam ? 'bg-red-600' : 'bg-green-600',
+              result.riskLevel === 'SAFE' ? 'bg-green-600' :
+              result.riskLevel === 'CAUTION' ? 'bg-yellow-500' : 'bg-red-600'
             ]"
           >
             <h3 class="font-bold text-lg mb-2">
-              {{ result.isScam ? '⚠️ SCAM DETECTED' : '✅ APPEARS LEGITIMATE' }}
+              {{ result.riskLevel === 'SAFE' ? '✅ APPEARS LEGITIMATE' :
+                result.riskLevel === 'CAUTION' ? '⚠️ BE CAREFUL!' :
+                '🚨SCAM DETECTED' }}
             </h3>
-            <p class="mb-2" v-html="sanitizeHtml(result.message)"></p>
-            <p class="text-sm">Confidence: {{ Math.round(result.confidence * 100) }}%</p>
-            <p class="text-sm mt-1">Detected as: {{ result.context }}</p>
-
+            <p class="mb-2">
+              {{ result.riskLevel === 'SAFE' ? 'This message appears safe. You can likely trust it.' :
+                result.riskLevel === 'CAUTION' ? 'This message needs your attention. Double-check before clicking anything or sharing personal information.' :
+                'This message is very suspicious! Do NOT click any links, download anything, or give out your personal information.' }}
+            </p>
             <!-- Top signals -->
-            <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
+            <!-- <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
               <p class="text-sm font-semibold mb-2">Top signals:</p>
               <div class="flex flex-wrap gap-2 justify-center">
                 <span
@@ -200,7 +202,7 @@
                   </span>
                 </span>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
 
@@ -238,7 +240,7 @@
         <!-- QR Code Section -->
         <div class="mt-10 flex flex-col items-center text-center uppercase text-sm">
           <span class="mb-2 text-black font-bold max-w-32" style="font-family: 'League Spartan'">
-            Click QR to paste from phone
+            Is the scan message on your phone?
           </span>
           <div
             @click="onQRCodeClick"
@@ -465,6 +467,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { nextTick } from 'vue'
 const router = useRouter()
 
 // Security configuration
@@ -512,21 +515,6 @@ const sanitizeHtml = (html) => {
     .replace(/<form\b[^<]*(?:(?!<\/form>)<[^<]*)*<\/form>/gi, '')
 }
 
-// Input handlers with sanitization
-const handleInput = (event) => {
-  const sanitized = sanitizeInput(event.target.value)
-  inputText.value = sanitized
-  clearResults()
-}
-
-const handlePaste = (event) => {
-  event.preventDefault()
-  const paste = (event.clipboardData || window.clipboardData).getData('text')
-  const sanitized = sanitizeInput(paste)
-  inputText.value = sanitized
-  clearResults()
-}
-
 const clearResults = () => {
   result.value = null
   errorMessage.value = ''
@@ -566,23 +554,29 @@ const analyzeText = async () => {
       throw new Error('Invalid response format')
     }
 
-    const norm = (data.label || '').toLowerCase()
-    const isScam = norm === 'scam' || norm === 'spam'
+    // Calculate risk level using 1 - confidence
+    const riskScore = 1 - Math.max(0, Math.min(1, data.confidence))
+
+    let riskLevel
+    if (riskScore >= 0 && riskScore < 0.35) {
+      riskLevel = 'SAFE'
+    } else if (riskScore >= 0.35 && riskScore < 0.6) {
+      riskLevel = 'CAUTION'
+    } else {
+      riskLevel = 'DANGER'
+    }
+
     result.value = {
-      isScam,
-      message: isScam
-        ? 'This looks like a scam message based on the model.'
-        : 'This appears legitimate based on the model.',
+      riskLevel,
+      riskScore,
       confidence: Math.max(0, Math.min(1, data.confidence)),
       context: data.context || 'Unknown',
-      topWords: Array.isArray(data.top_words) ? data.top_words : [], // ← add this
+      topWords: Array.isArray(data.top_words) ? data.top_words : [],
     }
-    console.log('Predict response:', data) // optional debug
 
   } catch (error) {
     console.error('Analysis error:', error)
-    errorMessage.value =
-      'Failed to analyze text. Check the API URL and that the Beanstalk service is up.'
+    errorMessage.value = 'Failed to analyze text. Check the API URL and that the Beanstalk service is up.'
   } finally {
     isAnalyzing.value = false
   }
@@ -599,6 +593,34 @@ function clearText() {
 
 function goToRecommendationGuide() {
   router.push('/recommendation-guide')
+}
+
+// Add this function to auto-resize textarea
+const autoResize = (event) => {
+  const textarea = event.target
+  textarea.style.height = 'auto'
+  textarea.style.height = textarea.scrollHeight + 'px'
+}
+
+// Update your handleInput and handlePaste functions
+const handleInput = (event) => {
+  const sanitized = sanitizeInput(event.target.value)
+  inputText.value = sanitized
+  clearResults()
+  autoResize(event) // Add this line
+}
+
+const handlePaste = (event) => {
+  event.preventDefault()
+  const paste = (event.clipboardData || window.clipboardData).getData('text')
+  const sanitized = sanitizeInput(paste)
+  inputText.value = sanitized
+  clearResults()
+
+  // Trigger resize after paste
+  nextTick(() => {
+    autoResize({ target: event.target })
+  })
 }
 </script>
 
