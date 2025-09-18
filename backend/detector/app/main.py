@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Tuple
-from schemas import PredictRequest, PredictResponse, TopWord
+from app.schemas import PredictRequest, PredictResponse, TopWord
 import joblib
 import numpy as np
 from lime.lime_text import LimeTextExplainer
