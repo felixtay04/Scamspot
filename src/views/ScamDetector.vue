@@ -49,7 +49,7 @@
             :class="[
               'text-white p-4 rounded-3xl text-center',
               result.riskLevel === 'SAFE' ? 'bg-green-600' :
-              result.riskLevel === 'CAUTION' ? 'bg-yellow-600' : 'bg-red-600'
+              result.riskLevel === 'CAUTION' ? 'bg-orange-400' : 'bg-red-600'
             ]"
           >
             <h3 class="font-bold text-lg mb-2">
@@ -65,7 +65,7 @@
             <!-- <p class="text-sm mt-1">Detected as: {{ result.context }}</p> -->
 
             <!-- Top signals -->
-            <!-- <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
+            <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
               <p class="text-sm font-semibold mb-2">Top signals:</p>
               <div class="flex flex-wrap gap-2 justify-center">
                 <span
@@ -75,12 +75,12 @@
                   :title="`${tw.word}: ${typeof tw.contribution === 'number' ? tw.contribution.toFixed(3) : tw.contribution}`"
                 >
                   {{ tw.word }}
-                  <span v-if="typeof tw.contribution === 'number'" class="opacity-80">
+                  <!-- <span v-if="typeof tw.contribution === 'number'" class="opacity-80">
                     ({{ tw.contribution.toFixed(2) }})
-                  </span>
+                  </span> -->
                 </span>
               </div>
-            </div> -->
+            </div>
           </div>
         </div>
 
@@ -173,7 +173,7 @@
             :class="[
               'text-white p-4 rounded-3xl text-center',
               result.riskLevel === 'SAFE' ? 'bg-green-600' :
-              result.riskLevel === 'CAUTION' ? 'bg-yellow-500' : 'bg-red-600'
+              result.riskLevel === 'CAUTION' ? 'bg-orange-400' : 'bg-red-600'
             ]"
           >
             <h3 class="font-bold text-lg mb-2">
@@ -187,7 +187,7 @@
                 'This message is very suspicious! Do NOT click any links, download anything, or give out your personal information.' }}
             </p>
             <!-- Top signals -->
-            <!-- <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
+            <div v-if="result && result.topWords && result.topWords.length" class="mt-4 text-left">
               <p class="text-sm font-semibold mb-2">Top signals:</p>
               <div class="flex flex-wrap gap-2 justify-center">
                 <span
@@ -197,12 +197,12 @@
                   :title="`${tw.word}: ${typeof tw.contribution === 'number' ? tw.contribution.toFixed(3) : tw.contribution}`"
                 >
                   {{ tw.word }}
-                  <span v-if="typeof tw.contribution === 'number'" class="opacity-80">
+                  <!-- <span v-if="typeof tw.contribution === 'number'" class="opacity-80">
                     ({{ tw.contribution.toFixed(2) }})
-                  </span>
+                  </span> -->
                 </span>
               </div>
-            </div> -->
+            </div>
           </div>
         </div>
 
@@ -555,7 +555,12 @@ const analyzeText = async () => {
     }
 
     // Calculate risk level using 1 - confidence
-    const riskScore = 1 - Math.max(0, Math.min(1, data.confidence))
+    let riskScore
+    if (data.label.toLowerCase() === 'scam') {
+      riskScore = Math.max(0, Math.min(1, data.confidence))
+    } else {
+      riskScore = 1 - Math.max(0, Math.min(1, data.confidence))
+    }
 
     let riskLevel
     if (riskScore >= 0 && riskScore < 0.35) {
