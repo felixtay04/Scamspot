@@ -7,6 +7,9 @@ import numpy as np
 from lime.lime_text import LimeTextExplainer
 from pathlib import Path
 import os
+import re, nltk
+from sklearn.base import BaseEstimator, TransformerMixin
+
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
 app.add_middleware(
@@ -19,12 +22,9 @@ app.add_middleware(
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"ok": True}
 
 # Shim to load pickles that reference __main__.TextPreprocessor
-import re, nltk
-from sklearn.base import BaseEstimator, TransformerMixin
-
 try:
     from nltk.stem import WordNetLemmatizer
     from nltk.corpus import stopwords
@@ -72,15 +72,26 @@ def _confidence_for_pred(pipeline, pred_raw, probas) -> float:
         pass
     return float(np.max(probas))
 
-# Path to backend/detector/model/saved_model/
-HERE = Path(__file__).resolve()
-BACKEND_DIR = HERE.parents[1]                 # backend/detector
-MODEL_DIR = BACKEND_DIR / "model" / "saved_model"
+# Path to .../app/saved_model relative to this file
+HERE = Path(__file__).resolve().parent        # app
+MODEL_DIR = HERE / "saved_model"
 
-# Allow override via env vars, fallback to local files
 BIN_PATH   = os.getenv("MODEL_PATH_ROUTER", str(MODEL_DIR / "context_binary_classifier.pkl"))
 SMS_PATH   = os.getenv("MODEL_PATH_SMS",    str(MODEL_DIR / "message_scam_classifier.joblib"))
 EMAIL_PATH = os.getenv("MODEL_PATH_EMAIL",  str(MODEL_DIR / "email_fraud_classifier_v2.joblib"))
+
+# Hold models globally
+binary_pipeline = None
+binary_class_mapping = None
+sms_pipeline = None
+sms_class_mapping = None
+email_pipeline = None
+email_class_mapping = None
+
+def load_models_once():
+    global binary_pipeline, binary_class_mapping, sms_pipeline, sms_class_mapping, email_pipeline, email_class_mapping
+    if binary_pipeline is not None:
+        return  # already loaded
 
 # ======================
 # Load Binary Classifier (SMS vs Email)
@@ -168,6 +179,7 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(payload: PredictRequest):
+    load_models_once()
     try:
         # Router: 0 = Email, 1 = SMS (per your training)
         context_idx = binary_pipeline.predict([payload.text])[0]
