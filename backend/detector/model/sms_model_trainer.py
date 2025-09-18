@@ -13,6 +13,22 @@ import nltk
 import joblib
 import re
 import os
+from dotenv import load_dotenv
+
+# Database connection details
+load_dotenv()
+
+DB_USER = os.getenv('DB_USER')
+DB_PASSWORD = os.getenv('DB_PASSWORD')
+DB_HOST = os.getenv('DB_HOST')
+DB_PORT = os.getenv('DB_PORT')
+DB_NAME = os.getenv('DB_NAME')
+
+# Dataset folder path
+DATASET_PATH = os.getenv('DATASET_PATH')
+
+# Create the connection engine
+DATABASE_URL = f'postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}'
 
 # Download NLTK resources
 nltk.download('punkt')
@@ -42,12 +58,12 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
 
 # Main Trainer Class
 class Message_ScamClassifierTrainer:
-    def __init__(self, connection_string, model_path="saved_model/message_scam_classifier.pkl"):
+    def __init__(self, connection_string, model_path="saved_model/message_scam_classifier.joblib"):
         self.connection_string = connection_string
         self.model_path = model_path
 
         # Class mapping for reference (optional)
-        self.class_mapping = {0: "ham", 1: "spam", 2: "smishing"}
+        self.class_mapping = {0: "legitimate", 2: "scam"}
 
         # Define pipeline
         self.pipeline = Pipeline([
@@ -62,10 +78,11 @@ class Message_ScamClassifierTrainer:
         df = pd.read_sql(query, engine)
 
         # Downsample label = 0 to 1500 rows
-        df_label_0 = df[df['label'] == 0].sample(n=1500, random_state=50)
-        df_label_1_2 = df[df['label'].isin([1, 2])]
+        df_label_0 = df[df['label'] == 0].sample(n=2000, random_state=50)
+        # df_label_1_2 = df[df['label'].isin([1, 2])]
+        df_label_2 = df[df['label'] == 2]
 
-        df_balanced = pd.concat([df_label_0, df_label_1_2]).sample(frac=1, random_state=50)  # shuffle
+        df_balanced = pd.concat([df_label_0, df_label_2]).sample(frac=1, random_state=50)  # shuffle
         return df_balanced
 
 
@@ -98,7 +115,7 @@ class Message_ScamClassifierTrainer:
 
 # Train
 if __name__ == "__main__":
-    trainer = Message_ScamClassifierTrainer("postgresql+psycopg2://malone:yourpassword123@scamspot-db.cxaeako2mi1q.ap-southeast-2.rds.amazonaws.com/scamspot_db")
-    df = trainer.load_data("SELECT label, text FROM accumulated_training_data")
+    trainer = Message_ScamClassifierTrainer(DATABASE_URL)
+    df = trainer.load_data("SELECT label, text FROM accumulated_training_data WHERE label in (0, 2)")
     trainer.train(df)
     trainer.save_model()
