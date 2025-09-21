@@ -1,7 +1,8 @@
 import 'dotenv/config'
 import express from 'express'
-import cors from 'cors'
+import rateLimit from 'express-rate-limit'
 import simulationGamesRoutes from './routes/simulation-games.js'
+import cors from 'cors'
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -17,6 +18,13 @@ app.use(cors({
   ],
   credentials: true
 }))
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per window
+  message: { error: "Too many requests, please try again later." }
+})
+app.use(limiter)
 
 app.use(express.json())
 

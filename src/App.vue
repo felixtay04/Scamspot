@@ -68,7 +68,7 @@ const route = useRoute()
     </div>
   </header>
 
-  <!-- Mobile nav menu - NOW POSITIONED AS OVERLAY -->
+  <!-- Mobile nav menu -->
   <nav
     v-if="menuOpen"
     id="mobile-menu"

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import lotteryBanner from '@/assets/picture/lottery_banner.png'
 import microsoftBanner from '@/assets/picture/microsoft_banner.png'
@@ -26,8 +26,7 @@ const progress = computed(() => ((currentIndex.value + 1) / questions.value.leng
 const goBack = () => {
   router.push('/simulation-games')
 }
-
-
+const explanationRef = ref(null)
 
 // Load game data
 const loadGameData = async () => {
@@ -98,8 +97,6 @@ const buildAllContent = () => {
   })
 }
 
-
-
 // Handle click on highlighted area
 const handleClick = (event) => {
   const target = event.target
@@ -121,7 +118,6 @@ const handleClick = (event) => {
   target.classList.add(area.is_red_flag ? 'bg-green-200' : 'bg-red-200')
 }
 
-
 // Next question
 const nextQuestion = () => {
   if (!selectedArea.value?.is_red_flag) {
@@ -138,8 +134,6 @@ const nextQuestion = () => {
   }
 }
 
-
-
 //Restart game
 const restartGame = () => {
   currentIndex.value = 0
@@ -147,6 +141,15 @@ const restartGame = () => {
   showResults.value = false
   loadGameData()
 }
+
+watch(selectedArea, async (newVal) => {
+  if (newVal) {
+    // wait for DOM update
+    await nextTick()
+    explanationRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+})
+
 
 onMounted(() => {
   loadGameData()
@@ -214,7 +217,12 @@ onMounted(() => {
       <div class="mb-6 bg-gray-50 p-4 rounded border leading-relaxed whitespace-pre-wrap" v-html="processedContent.content"></div>
 
       <!-- Explanation -->
-      <div v-if="selectedArea" class="mb-6 p-4 rounded-lg bg-gray-100 border-l-4" :class="selectedArea.is_red_flag ? 'border-green-500' : 'border-red-500'">
+      <div
+        v-if="selectedArea"
+        ref="explanationRef"
+        class="mb-6 p-4 rounded-lg bg-gray-100 border-l-4"
+        :class="selectedArea.is_red_flag ? 'border-green-500' : 'border-red-500'"
+      >
         <h3 class="font-medium mb-2" :class="selectedArea.is_red_flag ? 'text-green-700' : 'text-red-700'">
           {{ selectedArea.is_red_flag ? '✓ Correct!' : '✗ Incorrect' }}
         </h3>

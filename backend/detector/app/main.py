@@ -9,6 +9,12 @@ from pathlib import Path
 import os
 import re, nltk
 from sklearn.base import BaseEstimator, TransformerMixin
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.errors import RateLimitExceeded
+from fastapi.responses import JSONResponse
+from fastapi import Request
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
@@ -177,8 +183,23 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
     return pred_class, round(confidence,4), top_words
 
 
+# Create Limiter
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
+
+# Handle rate limit exceeded
+@app.exception_handler(RateLimitExceeded)
+def rate_limit_handler(request, exc):
+    return JSONResponse(
+        status_code=429,
+        content={"error": "Too many requests. Please try again later."}
+    )
+
+
 @app.post("/predict", response_model=PredictResponse)
-def predict(payload: PredictRequest):
+@limiter.limit("15/minute")
+def predict(request: Request,payload: PredictRequest):
     load_models_once()
     try:
         # Router: 0 = Email, 1 = SMS (per your training)

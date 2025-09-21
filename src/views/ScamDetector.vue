@@ -600,19 +600,19 @@ function goToRecommendationGuide() {
   router.push('/recommendation-guide')
 }
 
-// Add this function to auto-resize textarea
+// Auto-resize textarea
 const autoResize = (event) => {
   const textarea = event.target
   textarea.style.height = 'auto'
   textarea.style.height = textarea.scrollHeight + 'px'
 }
 
-// Update your handleInput and handlePaste functions
+// handleInput and handlePaste functions
 const handleInput = (event) => {
   const sanitized = sanitizeInput(event.target.value)
   inputText.value = sanitized
   clearResults()
-  autoResize(event) // Add this line
+  autoResize(event)
 }
 
 const handlePaste = (event) => {
