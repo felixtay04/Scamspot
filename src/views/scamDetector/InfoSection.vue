@@ -34,7 +34,7 @@
         class="mb-2 text-black font-bold max-w-32"
         style="font-family: 'League Spartan'"
       >
-        Is the scan message on your phone?
+        Is the scam message on your phone?
       </span>
       <div
         @click="$emit('qr-click')"
