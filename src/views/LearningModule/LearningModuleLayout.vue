@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import LearningModule from '@/components/feature/LearningModule.vue'
+import LearningModule from '@/views/LearningModule/LearningModule.vue'
 
 const router = useRouter()
 const route = useRoute()
