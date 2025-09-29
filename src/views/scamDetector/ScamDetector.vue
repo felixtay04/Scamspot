@@ -89,6 +89,7 @@ const router = useRouter()
 
 // Security configuration
 const MAX_INPUT_LENGTH = 2000
+const SUMMARY_CHAR_CAP = 350
 
 const inputText = ref('')
 const isAnalyzing = ref(false)
@@ -117,6 +118,11 @@ const sanitizeInput = (text) => {
 const clearResults = () => {
   result.value = null
   errorMessage.value = ''
+}
+
+const truncate = (str, n) => {
+  if (!str) return ''
+  return str.length > n ? str.slice(0, n - 1).trimEnd() + '…' : str
 }
 
 const analyzeText = async (textToAnalyze) => {
@@ -176,6 +182,8 @@ const analyzeText = async (textToAnalyze) => {
       confidence: Math.max(0, Math.min(1, data.confidence)),
       context: data.context || 'Unknown',
       topWords: Array.isArray(data.top_words) ? data.top_words : [],
+      summary: truncate(data.summary || '', SUMMARY_CHAR_CAP),
+      fullSummary: data.summary || '',
     }
 
   } catch (error) {

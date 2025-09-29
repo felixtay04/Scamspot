@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, constr
-from typing import List
+from typing import List, Optional
 
 TextStr = constr(strip_whitespace=True, min_length=1)
 
@@ -15,3 +15,4 @@ class PredictResponse(BaseModel):
     confidence: float       # Probability of prediction
     top_words: List[TopWord]
     context: str            #SMS or email
+    summary: Optional[str] = None   # Plain-text LLM summary
