@@ -2,12 +2,14 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Password from '@/views/Password.vue'
 import HomeView from '../views/HomeView.vue'
 import LearningModuleLayout from '../views/LearningModule/LearningModuleLayout.vue'
-import ScamDetector from '@/views/scamDetector/ScamDetector.vue'
-import SimulationGames from '@/views/SimulationGames.vue'
+import ScamDetector from '@/views/ScamDetector/ScamDetector.vue'
+import SimulationGames from '@/views/game/SimulationGames.vue'
 import TrueOrFalse from '@/views/game/TrueOrFalse.vue'
 import ChooseTheClue from '@/views/game/ChooseTheClue.vue'
 import ClickAndMatch from '@/views/game/ClickAndMatch.vue'
 import RecommendationGuide from '@/views/RecommendationGuide.vue'
+import ScenarioStories from '@/views/ScenarioStories.vue'
+// import RomanceScam from '@/views/scenarios/RomanceScam.vue'
 import NotFound from '@/views/NotFound.vue'
 
 const router = createRouter({
@@ -62,8 +64,20 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
-      path: '/recommendation-guide',
-      name: 'recommendationguide',
+      path: '/simulation-scenarios',
+      name: 'simulationscenarios',
+      component: ScenarioStories,
+      meta: { requiresAuth: true }
+    },
+    // {
+    //   path: '/simulation-scenarios/romance-scam',
+    //   name: 'romancescam',
+    //   component: RomanceScam,
+    //   meta: { requiresAuth: true }
+    // },
+    {
+      path: '/action-guide',
+      name: 'actionguide',
       component: RecommendationGuide,
       meta: { requiresAuth: true }
     },

@@ -4,9 +4,22 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 const menuOpen = ref(false)
 const menuHeight = ref('0px') // for smooth slide
+const simulationDropdownOpen = ref(false)
 
 function toggleMenu() {
   menuOpen.value = !menuOpen.value
+  // Close simulation dropdown when mobile menu toggles
+  if (!menuOpen.value) {
+    simulationDropdownOpen.value = false
+  }
+}
+
+function toggleSimulationDropdown() {
+  simulationDropdownOpen.value = !simulationDropdownOpen.value
+}
+
+function closeSimulationDropdown() {
+  simulationDropdownOpen.value = false
 }
 
 // Watch menuOpen to animate height
@@ -34,7 +47,7 @@ const route = useRoute()
       </div>
 
       <!-- Desktop nav -->
-      <nav class="hidden md:flex space-x-6">
+      <nav class="hidden md:flex space-x-6 items-center">
         <RouterLink to="/home" class="hover:text-gray-300 transition duration-300">Home</RouterLink>
         <RouterLink to="/learning-module" class="hover:text-gray-300 transition duration-300"
           >Learning Module</RouterLink
@@ -42,11 +55,57 @@ const route = useRoute()
         <RouterLink to="/scam-detector" class="hover:text-gray-300 transition duration-300"
           >Scam Detector</RouterLink
         >
-        <RouterLink to="/simulation-games" class="hover:text-gray-300 transition duration-300"
-          >Simulation Games</RouterLink
-        >
-        <RouterLink to="/recommendation-guide" class="hover:text-gray-300 transition duration-300"
-          >Recommendation Guide</RouterLink
+
+        <!-- Simulation Dropdown for Desktop -->
+        <div class="relative">
+          <button
+            @click="toggleSimulationDropdown"
+            class="flex items-center hover:text-gray-300 transition duration-300"
+          >
+            <span>Simulation</span>
+            <svg
+              :class="['ml-1 h-4 w-4 transition-transform duration-200', simulationDropdownOpen ? 'rotate-180' : '']"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Desktop Dropdown Menu -->
+          <div
+            v-show="simulationDropdownOpen"
+            class="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-[60]"
+          >
+            <div class="py-2">
+              <RouterLink
+                to="/simulation-games"
+                @click="closeSimulationDropdown"
+                class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors duration-150"
+              >
+                Games
+              </RouterLink>
+              <RouterLink
+                to="/simulation-scenarios"
+                @click="closeSimulationDropdown"
+                class="block px-4 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 transition-colors duration-150"
+              >
+                Scenario Stories
+              </RouterLink>
+            </div>
+          </div>
+
+          <!-- Backdrop to close dropdown -->
+          <div
+            v-show="simulationDropdownOpen"
+            @click="closeSimulationDropdown"
+            class="fixed inset-0 z-[59]"
+          ></div>
+        </div>
+
+        <RouterLink to="/action-guide" class="hover:text-gray-300 transition duration-300"
+          >Action Guide</RouterLink
         >
       </nav>
 
@@ -94,17 +153,49 @@ const route = useRoute()
         @click="menuOpen = false"
         >Scam Detector</RouterLink
       >
+
+      <!-- Mobile Simulation Section -->
+      <div class="text-white">
+        <button
+          @click="toggleSimulationDropdown"
+          class="flex items-center justify-between w-full py-2 hover:text-gray-300 transition duration-300"
+        >
+          <span>Simulation</span>
+          <svg
+            :class="['h-4 w-4 transition-transform duration-200', simulationDropdownOpen ? 'rotate-180' : '']"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Mobile Simulation Submenu -->
+        <div v-show="simulationDropdownOpen" class="ml-4 mt-2 space-y-2">
+          <RouterLink
+            to="/simulation-games"
+            class="block text-sm text-gray-200 hover:text-white transition duration-300 py-1"
+            @click="menuOpen = false; simulationDropdownOpen = false"
+          >
+            Games
+          </RouterLink>
+
+          <RouterLink
+            to="/simulation-scenarios"
+            class="block text-sm text-gray-200 hover:text-white transition duration-300 py-1"
+            @click="menuOpen = false; simulationDropdownOpen = false"
+          >
+            Scenario Stories
+          </RouterLink>
+        </div>
+      </div>
+
       <RouterLink
-        to="/simulation-games"
+        to="/action-guide"
         class="hover:text-gray-300 transition duration-300 text-white py-2"
         @click="menuOpen = false"
-        >Simulation Games</RouterLink
-      >
-      <RouterLink
-        to="/recommendation-guide"
-        class="hover:text-gray-300 transition duration-300 text-white py-2"
-        @click="menuOpen = false"
-        >Recommendation Guide</RouterLink
+        >Action Guide</RouterLink
       >
     </div>
   </nav>
