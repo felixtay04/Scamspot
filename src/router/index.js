@@ -2,12 +2,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Password from '@/views/Password.vue'
 import HomeView from '../views/HomeView.vue'
 import LearningModuleLayout from '../views/LearningModule/LearningModuleLayout.vue'
-import ScamDetector from '@/views/ScamDetector/ScamDetector.vue'
+import ScamDetector from '@/views/scamDetector/ScamDetector.vue'
 import SimulationGames from '@/views/game/SimulationGames.vue'
 import TrueOrFalse from '@/views/game/TrueOrFalse.vue'
 import ChooseTheClue from '@/views/game/ChooseTheClue.vue'
 import ClickAndMatch from '@/views/game/ClickAndMatch.vue'
-import RecommendationGuide from '@/views/RecommendationGuide.vue'
+import ActionGuide from '@/views/ActionGuide.vue'
 import ScenarioStories from '@/views/ScenarioStories.vue'
 import ScenarioView from '@/views/scenarios/ScenarioView.vue'
 import NotFound from '@/views/NotFound.vue'
@@ -84,7 +84,7 @@ const router = createRouter({
     {
       path: '/action-guide',
       name: 'actionguide',
-      component: RecommendationGuide,
+      component: ActionGuide,
       meta: { requiresAuth: true }
     },
     {

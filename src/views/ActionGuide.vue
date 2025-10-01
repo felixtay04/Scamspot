@@ -115,8 +115,8 @@
                   <div class="bg-blue-100 p-4 rounded">
                     <h4 class="font-semibold text-blue-900 mb-2">Australian Authorities</h4>
                     <ul class="text-blue-800 text-sm space-y-1">
-                      <li>• ACCC Scamwatch</li>
-                      <li>• Australian Cyber Security Centre</li>
+                      <li>• <a href="https://www.scamwatch.gov.au/report-a-scam" target="_blank" rel="noopener noreferrer" class="underline hover:text-blue-600">ACCC Scamwatch</a></li>
+                      <li>• <a href="https://www.cyber.gov.au/report-and-recover/report" target="_blank" rel="noopener noreferrer" class="underline hover:text-blue-600">Australian Cyber Security Centre</a></li>
                       <li>• Local Police</li>
                     </ul>
                   </div>
