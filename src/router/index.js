@@ -9,7 +9,7 @@ import ChooseTheClue from '@/views/game/ChooseTheClue.vue'
 import ClickAndMatch from '@/views/game/ClickAndMatch.vue'
 import RecommendationGuide from '@/views/RecommendationGuide.vue'
 import ScenarioStories from '@/views/ScenarioStories.vue'
-// import RomanceScam from '@/views/scenarios/RomanceScam.vue'
+import ScenarioView from '@/views/scenarios/ScenarioView.vue'
 import NotFound from '@/views/NotFound.vue'
 
 const router = createRouter({
@@ -67,6 +67,12 @@ const router = createRouter({
       path: '/simulation-scenarios',
       name: 'simulationscenarios',
       component: ScenarioStories,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/simulation-scenarios/:scenarioType',
+      name: 'ScenarioPlay',
+      component: ScenarioView,
       meta: { requiresAuth: true }
     },
     // {
