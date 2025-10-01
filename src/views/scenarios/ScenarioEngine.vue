@@ -1,4 +1,3 @@
-<!-- ScenarioEngine.vue - Reusable Component -->
 <script setup>
 import { ref, computed } from 'vue'
 
