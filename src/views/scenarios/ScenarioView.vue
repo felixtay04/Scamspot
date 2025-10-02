@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import ScenarioEngine from '@/views/scenarios/ScenarioEngine.vue'
 import { romanceScamData } from '@/data/scenrios/romance-scam.js'
+import { investmentScamData } from '@/data/scenrios/investment-scam.js'
+// import { phishingScamData } from '@/data/scenrios/phishing-scam.js'
 
 const router = useRouter()
 const route = useRoute()
@@ -10,7 +12,7 @@ const route = useRoute()
 // Map route params to scenario data
 const scenarioMap = {
   'romance-scam': romanceScamData,
-  // 'investment-scam': investmentScamData,
+  'investment-scam': investmentScamData,
   // 'phishing-scam': phishingScamData
 }
 
