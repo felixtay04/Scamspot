@@ -107,8 +107,7 @@ def bar_chart(state: str = "ALL"):
         # }],
         hovermode=False,
         dragmode=False,
-        width=1500,
-        height=800
+        autosize=True
     )
 
     return HTMLResponse(content=fig_to_html(fig))
@@ -143,8 +142,7 @@ def pie_chart(state: str = "ALL"):
         showlegend=False,
         hovermode=False,
         template=None,
-        width=800,
-        height=600
+        autosize=True
     )
 
     return HTMLResponse(content=fig_to_html(fig))
@@ -216,7 +214,6 @@ def line_chart(state: str = "ALL"):
         # }],
         hovermode=False,
         dragmode=False,
-        width=1500,
-        height=800
+        autosize=True
     )
     return HTMLResponse(content=fig_to_html(fig))
