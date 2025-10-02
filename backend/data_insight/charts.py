@@ -18,7 +18,7 @@ def fig_to_html(fig):
     for trace in fig.data:
         trace.update(hoverinfo="skip")
     return fig.to_html(include_plotlyjs="cdn", full_html=False,
-                       config={"displayModeBar": False})
+                       config={"displayModeBar": False}, auto_play=True)
 
 def bar_chart(state: str = "ALL"):
     query = """
@@ -63,7 +63,8 @@ def bar_chart(state: str = "ALL"):
 
     # Build frames (bars grow step by step)
     frames = []
-    steps = 150
+    # steps = 150
+    steps = 5
     for step in range(1, steps+1):
         frame_male = [v * step/steps for v in male_counts]
         frame_female = [v * step/steps for v in female_counts]
@@ -94,19 +95,20 @@ def bar_chart(state: str = "ALL"):
         barmode="group",
         bargap=0.25,
         legend=dict(font=dict(size=16)),
-        updatemenus=[{
-            "type": "buttons",
-            "showactive": False,
-            "buttons": [{
-                "label": "Play",
-                "method": "animate",
-                "args": [None, {
-                    "frame": {"duration": 10, "redraw": True},
-                    "transition": {"duration": 10, "easing": "cubic-in-out"},
-                    "mode": "immediate"
-                }]
-            }]
-        }],
+        updatemenus=[],
+        # updatemenus=[{
+        #     "type": "buttons",
+        #     "showactive": False,
+        #     "buttons": [{
+        #         "label": "Play",
+        #         "method": "animate",
+        #         "args": [None, {
+        #             "frame": {"duration": 10, "redraw": True},
+        #             "transition": {"duration": 10, "easing": "cubic-in-out"},
+        #             "mode": "immediate"
+        #         }]
+        #     }]
+        # }],
         hovermode=False,
         dragmode=False
     )
@@ -209,20 +211,21 @@ def line_chart(state: str = "ALL"):
             range=[0, df["avg_reports"].max() * 1.1]
         ),
         showlegend=False,
-        updatemenus=[{
-            "type": "buttons",
-            "showactive": False,
-            "buttons": [{
-                "label": "Play",
-                "method": "animate",
-                "args": [None, {
-                    "frame": {"duration": 600, "redraw": True},
-                    "transition": {"duration": 600, "easing": "cubic-in-out"},
-                    "fromcurrent": True,
-                    "mode": "immediate"
-                }]
-            }]
-        }],
+        updatemenus=[],
+        # updatemenus=[{
+        #     "type": "buttons",
+        #     "showactive": False,
+        #     "buttons": [{
+        #         "label": "Play",
+        #         "method": "animate",
+        #         "args": [None, {
+        #             "frame": {"duration": 600, "redraw": True},
+        #             "transition": {"duration": 600, "easing": "cubic-in-out"},
+        #             "fromcurrent": True,
+        #             "mode": "immediate"
+        #         }]
+        #     }]
+        # }],
         hovermode=False,
         dragmode=False
     )

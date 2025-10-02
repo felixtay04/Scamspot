@@ -106,6 +106,9 @@ const route = useRoute()
 
         <RouterLink to="/action-guide" class="hover:text-gray-300 transition duration-300"
           >Action Guide</RouterLink
+>
+        <RouterLink to="/scam-statistics" class="hover:text-gray-300 transition duration-300"
+          >Scam Statistics</RouterLink
         >
       </nav>
 
@@ -188,6 +191,7 @@ const route = useRoute()
           >
             Scenario Stories
           </RouterLink>
+
         </div>
       </div>
 
@@ -196,6 +200,12 @@ const route = useRoute()
         class="hover:text-gray-300 transition duration-300 text-white py-2"
         @click="menuOpen = false"
         >Action Guide</RouterLink
+      >
+      <RouterLink
+        to="/scam-statistics"
+        class="hover:text-gray-300 transition duration-300 text-white py-2"
+        @click="menuOpen = false"
+        >Scam Statistics</RouterLink
       >
     </div>
   </nav>
