@@ -79,10 +79,6 @@ def bar_chart(state: str = "ALL"):
 
     # Layout
     fig.update_layout(
-        title=dict(
-            text=f"Top 3 Scam Types by Gender between 2021 and 2025 ({state})",
-            x=0.5, xanchor="center", font=dict(size=22)
-        ),
         xaxis=dict(
             title=dict(text="Scam Type", font=dict(size=18)),
             tickfont=dict(size=16)
@@ -110,7 +106,9 @@ def bar_chart(state: str = "ALL"):
         #     }]
         # }],
         hovermode=False,
-        dragmode=False
+        dragmode=False,
+        width=1500,
+        height=800
     )
 
     return HTMLResponse(content=fig_to_html(fig))
@@ -138,19 +136,15 @@ def pie_chart(state: str = "ALL"):
 
     # Layout
     fig.update_layout(
-        title=dict(
-            text=f"Scam Victims by Gender between 2021 and 2025 ({state})",
-            x=0.5,
-            xanchor="center",
-            font=dict(size=22)
-        ),
         legend=dict(
             title="Gender",
             font=dict(size=16)
         ),
         showlegend=False,
         hovermode=False,
-        template=None
+        template=None,
+        width=800,
+        height=600
     )
 
     return HTMLResponse(content=fig_to_html(fig))
@@ -196,12 +190,6 @@ def line_chart(state: str = "ALL"):
 
     # Layout
     fig.update_layout(
-        title=dict(
-            text=f"Scams Reported per Month from 2021 - 2025 ({state})",
-            x=0.5,                # center horizontally
-            xanchor="center",
-            font=dict(size=22)    # bigger title font
-        ),
         xaxis=dict(
             title=dict(text="Year", font=dict(size=20)),
             range=[df["Year"].min()-0.5, df["Year"].max()+0.5]
@@ -227,6 +215,8 @@ def line_chart(state: str = "ALL"):
         #     }]
         # }],
         hovermode=False,
-        dragmode=False
+        dragmode=False,
+        width=1500,
+        height=800
     )
     return HTMLResponse(content=fig_to_html(fig))
