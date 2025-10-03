@@ -3,6 +3,13 @@
     class="absolute top-0 bg-blue-900 rounded-xl p-2 z-10 w-80 md:w-96 left-1/2 transform -translate-x-1/2 mt-4"
     v-show="currentPage > 0"
   >
+    <div class="absolute font-bold text-2xl top-1 right-4 text-blue-900">
+      <button
+        @click="$emit('update:currentPage', 0)"
+        >x
+      </button>
+    </div>
+
     <!-- QR code tutorial page 1 -->
     <div
       class="bg-white w-full h-full size-64 rounded-xl p-2 text-center"
