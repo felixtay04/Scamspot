@@ -10,6 +10,7 @@ import ClickAndMatch from '@/views/game/ClickAndMatch.vue'
 import ActionGuide from '@/views/ActionGuide.vue'
 import ScenarioStories from '@/views/ScenarioStories.vue'
 import ScenarioView from '@/views/scenarios/ScenarioView.vue'
+import ScamStatistics from '@/views/ScamStatistics.vue'
 import NotFound from '@/views/NotFound.vue'
 
 const router = createRouter({
@@ -75,16 +76,16 @@ const router = createRouter({
       component: ScenarioView,
       meta: { requiresAuth: true }
     },
-    // {
-    //   path: '/simulation-scenarios/romance-scam',
-    //   name: 'romancescam',
-    //   component: RomanceScam,
-    //   meta: { requiresAuth: true }
-    // },
     {
       path: '/action-guide',
       name: 'actionguide',
       component: ActionGuide,
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/scam-statistics',
+      name: 'scamstatistics',
+      component: ScamStatistics,
       meta: { requiresAuth: true }
     },
     {

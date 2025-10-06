@@ -139,7 +139,7 @@ const analyzeText = async (textToAnalyze) => {
       throw new Error('Invalid input')
     }
 
-    const response = await fetch(`${API_BASE_URL}/predict`, {
+    const response = await fetch(`${API_BASE_URL}/detector/predict`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

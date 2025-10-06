@@ -17,8 +17,9 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
-from app.schemas import PredictRequest, PredictResponse, TopWord
-from app.llm_summary import explain_summary
+# from app.schemas import PredictRequest, PredictResponse, TopWord
+from .schemas import PredictRequest, PredictResponse, TopWord
+from .llm_summary import explain_summary
 
 # --- Optional: load .env in local/dev. On EB, set env vars in the environment. ---
 try:
@@ -32,17 +33,17 @@ DEBUG = os.getenv("LLM_DEBUG", "0") == "1"
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # tighten for prod if needed
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=["*"],  # tighten for prod if needed
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"],
+# )
 
-@app.get("/health")
-def health():
-    return {"ok": True}
+# @app.get("/health")
+# def health():
+#     return {"ok": True}
 
 # ------------------------
 # Shim for pickled TextPreprocessor
