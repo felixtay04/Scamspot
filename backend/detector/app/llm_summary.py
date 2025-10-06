@@ -1,12 +1,10 @@
-# app/llm_summary.py
 from __future__ import annotations
 import os
 from typing import Optional, List
 from functools import lru_cache
-from google import genai
-from google.genai import types as gt
+import google.generativeai as genai
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-exp")
 DEBUG = os.getenv("LLM_DEBUG", "0") == "1"
 
 
@@ -16,17 +14,27 @@ def _log(*a):
 
 
 @lru_cache(maxsize=2)
-def _build_client(key: str) -> Optional[genai.Client]:
-    # Cache by key value to avoid missing key
-    if key.startswith("echo "): 
+def _configure_client(key: str) -> None:
+    """
+    Configure the global genai client with the given API key.
+    Cached by key to avoid repeated configuration.
+    """
+    if key.startswith("echo "):
         key = key[5:]
-    _log("build_client: key_present=", bool(key))
-    return genai.Client(api_key=key) if key else None
+    _log("configure_client: key_present=", bool(key))
+    if key:
+        genai.configure(api_key=key)
 
 
-def _get_client() -> Optional[genai.Client]:
+def _get_client() -> bool:
+    """
+    Returns True if client is configured, False if no key.
+    """
     key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
-    return _build_client(key)
+    if not key:
+        return False
+    _configure_client(key)
+    return True
 
 
 def explain_summary(
@@ -42,15 +50,14 @@ def explain_summary(
     """
     Return a short explanation or None. Safe if key missing or API errors.
     """
-    client = _get_client()
-    if client is None:
+    if not _get_client():
         _log("no client (missing API key?)")
         return None
 
     top_tokens = top_tokens or []
     prompt = (
-        "Summarise in 2 short sentences using plain, non-technical language, why this message may be a scam (or not) "
-        "based ONLY on the info below.\n\n"
+        "Summarise in 2 short sentences using plain, non-technical language, "
+        "why this message may be a scam (or not) based ONLY on the info below.\n\n"
         f"Label: {label}\nConfidence: {confidence:.2f}\n"
         f"Top tokens: {', '.join(top_tokens[:8]) or '—'}\n\n"
         f"Message:\n{text[:2000]}"
@@ -58,27 +65,33 @@ def explain_summary(
     _log("model=", model, "prompt_len=", len(prompt))
 
     try:
-        contents = [
-            gt.Content(role="user", parts=[gt.Part.from_text(text=prompt)])
+        # Use the simpler API that works across versions
+        model_instance = genai.GenerativeModel(model)
+        
+        generation_config = {
+            "temperature": temperature,
+            "max_output_tokens": 200,
+        }
+        
+        safety_settings = [
+            {
+                "category": "HARM_CATEGORY_HARASSMENT",
+                "threshold": "BLOCK_ONLY_HIGH"
+            },
+            {
+                "category": "HARM_CATEGORY_HATE_SPEECH",
+                "threshold": "BLOCK_ONLY_HIGH"
+            },
         ]
 
-        cfg = gt.GenerateContentConfig(
-            temperature=temperature,
-            safety_settings=[
-                gt.SafetySetting(category="HARM_CATEGORY_HARASSMENT", threshold="BLOCK_ONLY_HIGH"),
-                gt.SafetySetting(category="HARM_CATEGORY_HATE_SPEECH", threshold="BLOCK_ONLY_HIGH"),
-            ],
-            # Per-request timeout (ms). Alternatively, set this on the Client.
-            http_options=gt.HttpOptions(timeout=int(timeout_s * 1000)),
-        )
-
-        resp = client.models.generate_content(
-            model=model,
-            contents=contents,
-            config=cfg,
+        resp = model_instance.generate_content(
+            prompt,
+            generation_config=generation_config,
+            safety_settings=safety_settings,
         )
 
         out = (getattr(resp, "text", "") or "").strip()
+        
         if not out:
             # Defensive: dig into candidates/parts
             for cand in getattr(resp, "candidates", []) or []:
@@ -100,4 +113,6 @@ def explain_summary(
 
     except Exception as e:
         _log("error:", repr(e))
+        import traceback
+        _log("traceback:", traceback.format_exc())
         return None

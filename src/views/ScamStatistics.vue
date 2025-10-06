@@ -1,77 +1,92 @@
 <template>
-  <div class="scam-dashboard" id="app">
-    <header class="header">
-      <h1>Scam Statistics</h1>
-      <p>Monitor and analyze scam reports across Australia</p>
-    </header>
+  <div class="scam-dashboard-wrapper">
+    <div class="scam-dashboard-content">
+      <header class="header">
+        <h1>Scam Statistics</h1>
+        <p>View scam reports for Australians aged 65+ from 2015 to 2021.</p>
+      </header>
 
-    <div v-if="loading" class="loading">Loading data...</div>
-    <div v-if="error" class="error">{{ error }}</div>
+      <div class="state-selector">
+        <label for="state">Select State:</label>
+        <select id="state" v-model="selectedState" @change="fetchData">
+          <option value="ALL">All States</option>
+          <option value="New South Wales">New South Wales</option>
+          <option value="Victoria">Victoria</option>
+          <option value="Queensland">Queensland</option>
+          <option value="Western Australia">Western Australia</option>
+          <option value="South Australia">South Australia</option>
+          <option value="Tasmania">Tasmania</option>
+          <option value="Northern Territory">Northern Territory</option>
+        </select>
+      </div>
 
-    <div v-if="!loading && !error">
+      <div v-if="loading" class="loading">Loading data...</div>
+      <div v-if="error" class="error">{{ error }}</div>
 
-      <section class="summary-section">
-        <h2 class="section-title">💰 Top Scam Losses</h2>
-        <div class="summary-grid">
-          <div
-            v-for="scam in scamLoss"
-            :key="scam.Scam_Type"
-            class="summary-card"
-          >
-            <h3>{{ scam.Scam_Type }}</h3>
-            <div class="value">${{ formatCurrency(scam.Total_Lost) }}</div>
-            <div class="label">Total Amount Lost</div>
+      <div v-if="!loading && !error">
+        <section class="summary-section">
+          <h2 class="section-title">💰 Top Scam Losses</h2>
+          <div class="summary-grid">
+            <div
+              v-for="scam in scamLoss"
+              :key="scam.Scam_Type"
+              class="summary-card"
+            >
+              <h3>{{ scam.Scam_Type }}</h3>
+              <div class="value">${{ formatCurrency(scam.Total_Lost) }}</div>
+              <div class="label">Total Amount Lost</div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Contact Mode Summary -->
-      <section class="summary-section">
-        <h2 class="section-title">📱 Contact Methods</h2>
-        <div class="summary-grid">
-          <div
-            v-for="contact in contactMode"
-            :key="contact.Contact_Mode"
-            class="summary-card"
-          >
-            <h3>{{ contact.Contact_Mode }}</h3>
-            <div class="value">{{ formatNumber(contact.Reports) }}</div>
-            <div class="label">Total Reports</div>
+        <section class="summary-section">
+          <h2 class="section-title">📱 Contact Methods</h2>
+          <div class="summary-grid">
+            <div
+              v-for="contact in contactMode"
+              :key="contact.Contact_Mode"
+              class="summary-card"
+            >
+              <h3>{{ contact.Contact_Mode }}</h3>
+              <div class="value">{{ formatNumber(contact.Reports) }}</div>
+              <div class="label">Total Reports</div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Charts via iframe -->
-      <section class="charts-section">
-        <div class="chart-container">
-          <h3 class="chart-title">📈 Scams Trend Over Time</h3>
-          <iframe
-            :src="`${apiBaseUrl}/charts/line?state=${selectedState}`"
-            style="width:100%; height:400px; border:none;"
-          ></iframe>
-        </div>
+        <section class="charts-section">
+          <div class="chart-container">
+            <h3 class="chart-title">📈 Scam Reports Trend Over Time</h3>
+            <iframe
+              :src="`${apiBaseUrl}/data_insight/charts/line?state=${selectedState}`"
+              style="width:100%; height:400px; border:none;"
+            ></iframe>
+          </div>
 
-        <div class="chart-container">
-          <h3 class="chart-title">🥧 Scam Distribution</h3>
-          <iframe
-            :src="`${apiBaseUrl}/charts/pie?state=${selectedState}`"
-            style="width:100%; height:400px; border:none;"
-          ></iframe>
-        </div>
+          <div class="chart-container">
+            <h3 class="chart-title">🥧 Scam Victims by Gender</h3>
+            <iframe
+              :src="`${apiBaseUrl}/data_insight/charts/pie?state=${selectedState}`"
+              style="width:100%; height:400px; border:none;"
+            ></iframe>
+          </div>
 
-        <div class="chart-container">
-          <h3 class="chart-title">📊 Scam Comparison</h3>
-          <iframe
-            :src="`${apiBaseUrl}/charts/bar?state=${selectedState}`"
-            style="width:100%; height:400px; border:none;"
-          ></iframe>
-        </div>
-      </section>
+          <div class="chart-container">
+            <h3 class="chart-title">📊 Top 3 Scam Types by Gender</h3>
+            <iframe
+              :src="`${apiBaseUrl}/data_insight/charts/bar?state=${selectedState}`"
+              style="width:100%; height:400px; border:none;"
+            ></iframe>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
+const API_BASE_URL = import.meta.env.VITE_API_DETECTOR_URL
+
 export default {
   name: "App",
   data() {
@@ -81,7 +96,7 @@ export default {
       contactMode: [],
       loading: true,
       error: null,
-      apiBaseUrl: "http://127.0.0.1:8000",
+      apiBaseUrl: API_BASE_URL
     };
   },
   mounted() {
@@ -94,8 +109,8 @@ export default {
 
       try {
         const [scamLossRes, contactModeRes] = await Promise.all([
-          fetch(`${this.apiBaseUrl}/summary/scam_loss?state=${this.selectedState}`),
-          fetch(`${this.apiBaseUrl}/summary/contact_mode?state=${this.selectedState}`),
+          fetch(`${this.apiBaseUrl}/data_insight/summary/scam_loss?state=${this.selectedState}`),
+          fetch(`${this.apiBaseUrl}/data_insight/summary/contact_mode?state=${this.selectedState}`),
         ]);
 
         if (!scamLossRes.ok) throw new Error("Failed to fetch scam loss data");
@@ -119,21 +134,31 @@ export default {
 };
 </script>
 
+<style>
+/* Global styles - will only apply when this component is loaded */
+body, html {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#app {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+</style>
+
 <style scoped>
-.scam-dashboard {
+.scam-dashboard-wrapper {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   min-height: 100vh;
-  margin: 0;
-}
-
-* {
+  width: 100%;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-#app {
+.scam-dashboard-content {
   max-width: 1400px;
   margin: 0 auto;
   padding: 20px;
@@ -146,7 +171,7 @@ export default {
 }
 
 .header h1 {
-  font-size: 2.5rem;
+  font-size: 3rem;
   margin-bottom: 10px;
   text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
 }
@@ -254,11 +279,6 @@ export default {
   text-align: center;
 }
 
-.chart {
-  width: 100%;
-  height: 400px;
-}
-
 .loading {
   text-align: center;
   color: white;
@@ -284,5 +304,3 @@ export default {
   }
 }
 </style>
-
-
