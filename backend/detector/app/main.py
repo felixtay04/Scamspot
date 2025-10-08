@@ -33,6 +33,34 @@ DEBUG = os.getenv("LLM_DEBUG", "0") == "1"
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
+@app.get("/_envcheck")
+def _envcheck():
+    k = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
+    return {
+        "key_present": bool(k),
+        "startswith_AIZa": k.startswith("AIza"),
+        "model": os.getenv("GEMINI_MODEL"),
+        "llm_debug": os.getenv("LLM_DEBUG"),
+    }
+
+@app.get("/_llm_diag")
+def _llm_diag():
+    # Minimal, non-sensitive connectivity probe
+    from app.llm_summary import _get_client  # uses your cached builder
+    info = {}
+    try:
+        c = _get_client()
+        info["client_present"] = c is not None
+        if c:
+            r = c.models.generate_content(
+                model=os.getenv("GEMINI_MODEL") or "gemini-2.5-flash",
+                contents="ping",
+            )
+            info["resp_has_text"] = bool((getattr(r, "text", "") or "").strip())
+    except Exception as e:
+        info["error"] = repr(e)
+    return info
+
 # app.add_middleware(
 #     CORSMiddleware,
 #     allow_origins=["*"],  # tighten for prod if needed
