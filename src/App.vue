@@ -22,14 +22,22 @@ function closeSimulationDropdown() {
   simulationDropdownOpen.value = false
 }
 
-// Watch menuOpen to animate height
-watch(menuOpen, async (open) => {
+// Update menu height whenever menuOpen or simulationDropdownOpen changes
+const updateMenuHeight = async () => {
   await nextTick()
   const el = document.getElementById('mobile-menu')
-  if (el) {
-    menuHeight.value = open ? el.scrollHeight + 'px' : '0px'
+  if (el && menuOpen.value) {
+    menuHeight.value = el.scrollHeight + 'px'
+  } else {
+    menuHeight.value = '0px'
   }
-})
+}
+
+// Watch menuOpen to animate height
+watch(menuOpen, updateMenuHeight)
+
+// Watch simulationDropdownOpen to update height when it changes
+watch(simulationDropdownOpen, updateMenuHeight)
 
 // Detect current route
 const route = useRoute()
@@ -134,7 +142,7 @@ const route = useRoute()
   <nav
     v-if="menuOpen"
     id="mobile-menu"
-    class="md:hidden bg-blue-800 fixed top-[72px] left-0 w-full shadow-lg z-[999] transition-all duration-300"
+    class="md:hidden bg-blue-800 fixed top-[72px] left-0 w-full shadow-lg z-[999] transition-all duration-300 overflow-hidden"
     :style="{ maxHeight: menuHeight }"
   >
     <div class="flex flex-col p-4 space-y-2">
@@ -175,7 +183,10 @@ const route = useRoute()
         </button>
 
         <!-- Mobile Simulation Submenu -->
-        <div v-show="simulationDropdownOpen" class="ml-4 mt-2 space-y-2">
+        <div
+          v-show="simulationDropdownOpen"
+          class="ml-4 mt-2 space-y-2 transition-all duration-300"
+        >
           <RouterLink
             to="/simulation-games"
             class="block text-sm text-gray-200 hover:text-white transition duration-300 py-1"
@@ -191,7 +202,6 @@ const route = useRoute()
           >
             Scenario Stories
           </RouterLink>
-
         </div>
       </div>
 

@@ -88,7 +88,7 @@ import QRTutorial from '@/views/scamDetector/QRTutorial.vue'
 const router = useRouter()
 
 // Security configuration
-const MAX_INPUT_LENGTH = 2000
+const MAX_INPUT_LENGTH = 3000
 const SUMMARY_CHAR_CAP = 350
 
 const inputText = ref('')

@@ -3,7 +3,7 @@
     <div class="scam-dashboard-content">
       <header class="header">
         <h1>Scam Statistics</h1>
-        <p>View scam reports for Australians aged 65+ from 2015 to 2021.</p>
+        <p>View scam reports for Australians aged 65+ from 2021 to 2025.</p>
       </header>
 
       <div class="state-selector">

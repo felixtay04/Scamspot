@@ -10,6 +10,11 @@
       :maxlength="maxInputLength"
     ></textarea>
 
+    <!-- Character Count Display -->
+    <div class="text-sm text-gray-600 mt-1 text-right">
+      {{ localInputText.length }} / {{ maxInputLength }} characters
+    </div>
+
     <!-- Action Buttons -->
     <div class="flex mt-4" :class="isMobile ? 'gap-2' : 'gap-3'">
       <button
@@ -32,7 +37,7 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue'
+import { ref, watch, nextTick } from 'vue'
 
 const props = defineProps({
   inputText: {
@@ -57,6 +62,13 @@ const emit = defineEmits(['update:inputText', 'analyze', 'clearResults'])
 
 const localInputText = ref(props.inputText)
 
+// Watch for external changes to inputText prop
+watch(() => props.inputText, (newVal) => {
+  if (newVal !== localInputText.value) {
+    localInputText.value = newVal
+  }
+})
+
 // XSS Prevention - Input sanitization
 const sanitizeInput = (text) => {
   if (typeof text !== 'string') return ''
@@ -78,7 +90,19 @@ const autoResize = (event) => {
 
 const handleInput = (event) => {
   const sanitized = sanitizeInput(event.target.value)
-  localInputText.value = sanitized
+
+  // Only update if sanitization changed the value
+  if (sanitized !== event.target.value) {
+    localInputText.value = sanitized
+    nextTick(() => {
+      // Reset cursor position after sanitization
+      const cursorPos = Math.min(event.target.selectionStart, sanitized.length)
+      event.target.setSelectionRange(cursorPos, cursorPos)
+    })
+  } else {
+    localInputText.value = sanitized
+  }
+
   emit('update:inputText', sanitized)
   emit('clearResults')
   autoResize(event)
@@ -86,14 +110,30 @@ const handleInput = (event) => {
 
 const handlePaste = (event) => {
   event.preventDefault()
+
   const paste = (event.clipboardData || window.clipboardData).getData('text')
-  const sanitized = sanitizeInput(paste)
+  const textarea = event.target
+  const start = textarea.selectionStart
+  const end = textarea.selectionEnd
+
+  // Get current text and insert pasted content at cursor position
+  const currentText = localInputText.value
+  const beforeCursor = currentText.substring(0, start)
+  const afterCursor = currentText.substring(end)
+  const newText = beforeCursor + paste + afterCursor
+
+  // Sanitize the complete new text
+  const sanitized = sanitizeInput(newText)
+
   localInputText.value = sanitized
   emit('update:inputText', sanitized)
   emit('clearResults')
 
   nextTick(() => {
-    autoResize({ target: event.target })
+    // Set cursor position after the pasted content
+    const newCursorPos = Math.min(start + paste.length, sanitized.length)
+    textarea.setSelectionRange(newCursorPos, newCursorPos)
+    autoResize({ target: textarea })
   })
 }
 

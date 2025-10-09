@@ -171,12 +171,12 @@ function goBack() {
         <p class="text-sm text-red-600 mb-6">
           This module might not be created yet or there's an issue loading it.
         </p>
-        <button
+        <!-- <button
           @click="goBack"
           class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           Back to Modules
-        </button>
+        </button> -->
       </div>
     </div>
 
@@ -213,13 +213,13 @@ function goBack() {
       <div class="bg-white shadow-sm border rounded-lg mb-6">
         <div class="px-6 py-4">
           <div class="flex items-center justify-between mb-4">
-            <button
+            <!-- <button
               @click="goBack"
               class="flex items-center text-blue-600 hover:text-blue-800 transition-colors text-sm"
             >
               <span class="mr-2">←</span>
               Back to Modules
-            </button>
+            </button> -->
             <div class="text-sm text-gray-500">
               Page {{ currentPage }} of {{ moduleData?.totalPages }}
             </div>
