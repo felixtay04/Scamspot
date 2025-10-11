@@ -128,7 +128,10 @@ const currentScenario = computed(() => props.scenarioData.scenes[currentScene.va
               <div class="flex-1">
                 <div class="bg-white rounded-2xl rounded-tl-sm p-4 shadow-sm">
                   <p class="font-semibold text-sm text-gray-900 mb-1">{{ currentScenario.character }}</p>
-                  <p class="text-gray-800 text-sm leading-relaxed">{{ currentScenario.message }}</p>
+                  <!-- <p class="text-gray-800 text-sm leading-relaxed">{{ currentScenario.message }}</p> -->
+                  <!-- <p class="text-gray-600 text-xs mt-2">{{ currentScenario.redFlag }}</p> -->
+                  <!-- <p class="text-gray-800 text-sm leading-relaxed whitespace-pre-line">{{ currentScenario.message }}</p> -->
+                  <div class="text-gray-800 text-sm leading-relaxed whitespace-pre-line" v-html="currentScenario.message"></div>
                 </div>
               </div>
             </div>
