@@ -150,7 +150,7 @@ body, html {
 <style scoped>
 .scam-dashboard-wrapper {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: white;
   min-height: 100vh;
   width: 100%;
   margin: 0;
@@ -166,34 +166,59 @@ body, html {
 
 .header {
   text-align: center;
-  color: white;
-  margin-bottom: 30px;
+  margin-bottom: 48px;
 }
 
 .header h1 {
-  font-size: 3rem;
-  margin-bottom: 10px;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  font-size: 2rem;
+  font-weight: bold;
+  color: #111827;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.header p {
+  font-size: 1.125rem;
+  color: #4b5563;
+  line-height: 1.75;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .header h1 {
+    font-size: 2.5rem;
+  }
+
+  .header p {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header h1 {
+    font-size: 3rem;
+  }
 }
 
 .state-selector {
-  background: rgba(255, 255, 255, 0.95);
+  background: #dbeafe;
   padding: 20px;
   border-radius: 12px;
   margin-bottom: 30px;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
 .state-selector label {
   font-weight: 600;
-  color: #667eea;
+  color: #1e40af;
   margin-right: 15px;
   font-size: 1.1rem;
 }
 
 .state-selector select {
   padding: 10px 20px;
-  border: 2px solid #667eea;
+  border: 2px solid #3b82f6;
   border-radius: 8px;
   font-size: 1rem;
   cursor: pointer;
@@ -203,7 +228,7 @@ body, html {
 }
 
 .state-selector select:hover {
-  border-color: #764ba2;
+  border-color: #1e40af;
 }
 
 .summary-section {
@@ -211,7 +236,7 @@ body, html {
 }
 
 .section-title {
-  color: white;
+  color: #1e40af;
   font-size: 1.5rem;
   margin-bottom: 15px;
   font-weight: 600;
@@ -225,20 +250,20 @@ body, html {
 }
 
 .summary-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: #dbeafe;
   padding: 25px;
   border-radius: 12px;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .summary-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
 .summary-card h3 {
-  color: #667eea;
+  color: #1e40af;
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -246,14 +271,14 @@ body, html {
 }
 
 .summary-card .value {
-  color: #333;
+  color: #1e40af;
   font-size: 1.8rem;
   font-weight: 700;
   margin-bottom: 5px;
 }
 
 .summary-card .label {
-  color: #666;
+  color: #3b82f6;
   font-size: 0.95rem;
 }
 
@@ -264,15 +289,16 @@ body, html {
 }
 
 .chart-container {
-  background: rgba(255, 255, 255, 0.95);
+  /* background: #dbeafe; */
   padding: 25px;
   border-radius: 12px;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+  border: 4px solid #3b82f6;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   min-height: 500px;
 }
 
 .chart-title {
-  color: #667eea;
+  color: #1e40af;
   font-size: 1.3rem;
   margin-bottom: 20px;
   font-weight: 600;
@@ -281,7 +307,7 @@ body, html {
 
 .loading {
   text-align: center;
-  color: white;
+  color: #1e40af;
   padding: 40px;
   font-size: 1.2rem;
 }
