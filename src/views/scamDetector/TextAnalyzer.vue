@@ -10,7 +10,7 @@
       :maxlength="maxInputLength"
     ></textarea>
 
-    <!-- Character Count Display -->
+    <!-- Character Counwhatt Display -->
     <div class="text-sm text-gray-600 mt-1 text-right">
       {{ localInputText.length }} / {{ maxInputLength }} characters
     </div>

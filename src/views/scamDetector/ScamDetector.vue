@@ -30,7 +30,7 @@
 
         <InfoSection
           :isMobile="true"
-          @navigate-to-guide="goToRecommendationGuide"
+          @navigate-to-guide="goToActionGuide"
           @qr-click="onQRCodeClick"
         />
       </main>
@@ -63,7 +63,7 @@
 
         <InfoSection
           :isMobile="false"
-          @navigate-to-guide="goToRecommendationGuide"
+          @navigate-to-guide="goToActionGuide"
           @qr-click="onQRCodeClick"
         />
       </main>
@@ -198,8 +198,8 @@ function onQRCodeClick() {
   showQRTutorialPage.value = 1
 }
 
-function goToRecommendationGuide() {
-  router.push('/recommendation-guide')
+function goToActionGuide() {
+  router.push('/action-guide')
 }
 </script>
 
