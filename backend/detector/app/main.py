@@ -222,7 +222,7 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
     top_words: List[Tuple[str, float]] = []
     try:
         explainer = _get_email_explainer()
-        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=10000)
+        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=100)
         top_words = [(word, float(weight)) for word, weight in exp.as_list()[:top_n]]
     except Exception:
         top_words = []
