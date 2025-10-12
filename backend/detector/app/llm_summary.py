@@ -4,8 +4,7 @@ import os
 from typing import Optional, List
 from functools import lru_cache
 
-import google.generativeai as genai
-#from google import genai
+from google import genai
 
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
