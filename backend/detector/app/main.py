@@ -33,11 +33,23 @@ DEBUG = os.getenv("LLM_DEBUG", "0") == "1"
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
+# Rate limiter
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware) 
+
+# CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=[
+        "https://scamspot.page",
+        "https://www.scamspot.page",
+        "https://scamspot.pages.dev",  
+        "http://localhost:5173",        
+        "http://localhost:3000",        
+    ],
+    allow_credentials=False,           
+    allow_methods=["POST", "OPTIONS"], 
     allow_headers=["*"],
 )
 
@@ -237,12 +249,6 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
 
     return pred_class, round(confidence, 4), top_words
 
-
-# Rate limiter
-limiter = Limiter(key_func=get_remote_address)
-app.state.limiter = limiter
-app.add_middleware(SlowAPIMiddleware)
-
 @app.exception_handler(RateLimitExceeded)
 def rate_limit_handler(request, exc):
     return JSONResponse(status_code=429, content={"error": "Too many requests. Please try again later."})
@@ -271,7 +277,7 @@ if DEBUG:
 
 
 @app.post("/predict", response_model=PredictResponse)
-@limiter.limit("15/minute")
+@limiter.limit("15/minute", methods=["POST"])
 def predict(request: Request, payload: PredictRequest = Body(...)):
     text = payload.text
     try:
