@@ -58,7 +58,7 @@
           <div class="chart-container">
             <h3 class="chart-title">📈 Scam Reports Trend Over Time</h3>
             <iframe
-              :src="`${apiBaseUrl}/data_insight/charts/line?state=${selectedState}`"
+              :src="`${apiBaseUrl}/charts/line?state=${selectedState}`"
               style="width:100%; height:400px; border:none;"
             ></iframe>
           </div>
@@ -66,7 +66,7 @@
           <div class="chart-container">
             <h3 class="chart-title">🥧 Scam Victims by Gender</h3>
             <iframe
-              :src="`${apiBaseUrl}/data_insight/charts/pie?state=${selectedState}`"
+              :src="`${apiBaseUrl}/charts/pie?state=${selectedState}`"
               style="width:100%; height:400px; border:none;"
             ></iframe>
           </div>
@@ -74,7 +74,7 @@
           <div class="chart-container">
             <h3 class="chart-title">📊 Top 3 Scam Types by Gender</h3>
             <iframe
-              :src="`${apiBaseUrl}/data_insight/charts/bar?state=${selectedState}`"
+              :src="`${apiBaseUrl}/charts/bar?state=${selectedState}`"
               style="width:100%; height:400px; border:none;"
             ></iframe>
           </div>
@@ -85,7 +85,7 @@
 </template>
 
 <script>
-const API_BASE_URL = import.meta.env.VITE_API_DETECTOR_URL
+const API_BASE_URL = import.meta.env.VITE_API_DATA_URL
 
 export default {
   name: "App",
@@ -109,8 +109,8 @@ export default {
 
       try {
         const [scamLossRes, contactModeRes] = await Promise.all([
-          fetch(`${this.apiBaseUrl}/data_insight/summary/scam_loss?state=${this.selectedState}`),
-          fetch(`${this.apiBaseUrl}/data_insight/summary/contact_mode?state=${this.selectedState}`),
+          fetch(`${this.apiBaseUrl}/summary/scam_loss?state=${this.selectedState}`),
+          fetch(`${this.apiBaseUrl}/summary/contact_mode?state=${this.selectedState}`),
         ]);
 
         if (!scamLossRes.ok) throw new Error("Failed to fetch scam loss data");

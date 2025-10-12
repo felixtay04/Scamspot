@@ -1,5 +1,5 @@
 import pandas as pd
-from .db import engine
+from db import engine
 
 def scam_loss(state: str = "ALL"):
     """

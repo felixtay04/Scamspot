@@ -1,9 +1,16 @@
 from fastapi import FastAPI
-from .summary import scam_loss, contact_mode
-from .charts import line_chart, pie_chart, bar_chart
+from summary import scam_loss, contact_mode  # Remove the dot
+from charts import line_chart, pie_chart, bar_chart  # Remove the dot
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Scam Dashboard API")
-# Remove CORS middleware from here since main app handles it
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # -------- Summary endpoints --------
 @app.get("/summary/scam_loss")

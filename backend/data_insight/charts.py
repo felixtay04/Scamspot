@@ -1,7 +1,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 from fastapi.responses import HTMLResponse
-from .db import engine
+from db import engine
 
 # Disable hover + toolbar in one helper
 def fig_to_html(fig):
