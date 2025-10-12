@@ -33,6 +33,14 @@ DEBUG = os.getenv("LLM_DEBUG", "0") == "1"
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 @app.get("/_envcheck")
 def _envcheck():
     k = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
