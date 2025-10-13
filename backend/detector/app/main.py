@@ -181,6 +181,13 @@ def load_models_once():
 # LIME explainer for email classes (build lazily once models are loaded)
 email_explainer = None
 
+@app.on_event("startup")
+def _warm():
+    # Load ML pipelines once at process start
+    try:
+        load_models_once()
+    except Exception as e:
+        print("[startup] model warm failed:", repr(e))
 
 def _get_email_explainer():
     global email_explainer
@@ -242,7 +249,7 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
     top_words: List[Tuple[str, float]] = []
     try:
         explainer = _get_email_explainer()
-        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=100)
+        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=50)
         top_words = [(word, float(weight)) for word, weight in exp.as_list()[:top_n]]
     except Exception:
         top_words = []
