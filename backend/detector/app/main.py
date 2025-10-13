@@ -83,9 +83,17 @@ app.add_middleware(
 try:
     from nltk.stem import WordNetLemmatizer
     from nltk.corpus import stopwords
+    from nltk.tokenize import wordpunct_tokenize  # <= fallback that needs no NLTK data
 
     _lemmatizer = WordNetLemmatizer()
-    _stop_words = set(stopwords.words("english"))
+    try:
+        _stop_words = set(stopwords.words("english"))  # may raise LookupError on EB
+    except Exception:
+        # Safe minimal fallback; you can expand this list if you like
+        _stop_words = {
+            "a","an","the","and","or","but","if","to","from","in","on","for","of",
+            "with","at","by","is","it","this","that","these","those","as","are","be"
+        }
 
     def _clean_and_lemmatize(text: str) -> str:
         text = text.lower()
@@ -93,12 +101,16 @@ try:
         text = re.sub(r"https?://\S+", "url", text)
         text = re.sub(r"\d{5,}", "number", text)
         text = re.sub(r"[^a-z0-9£$€\s]", "", text)
-        tokens = nltk.word_tokenize(text)
+        try:
+            tokens = nltk.word_tokenize(text)  # uses 'punkt' if present
+        except LookupError:
+            tokens = wordpunct_tokenize(text)  # clean fallback; no downloads needed
+        # filter stopwords then lemmatize
         tokens = [_lemmatizer.lemmatize(t) for t in tokens if t not in _stop_words]
         return " ".join(tokens)
 
 except Exception:
-    # Fallback if NLTK data isn't available
+    # Fallback if NLTK isn't available at all
     def _clean_and_lemmatize(text: str) -> str:
         text = text.lower()
         text = re.sub(r"\n", " ", text)
@@ -114,7 +126,6 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
 import __main__
 setattr(__main__, "TextPreprocessor", TextPreprocessor)
 # ------------------------
-
 
 def _confidence_for_pred(pipeline, pred_raw, probas) -> float:
     """Return P(pred_raw | x) by aligning to clf.classes_; fallback to max(probas)."""
