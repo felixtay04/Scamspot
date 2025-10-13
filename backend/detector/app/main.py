@@ -16,9 +16,11 @@ from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.schemas import PredictRequest, PredictResponse, TopWord
-from app.llm_summary import explain_summary
+# from app.schemas import PredictRequest, PredictResponse, TopWord
+from .schemas import PredictRequest, PredictResponse, TopWord
+from .llm_summary import explain_summary
 
 # --- Optional: load .env in local/dev. On EB, set env vars in the environment. ---
 try:
@@ -32,18 +34,52 @@ DEBUG = os.getenv("LLM_DEBUG", "0") == "1"
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
+@app.get("/_envcheck")
+def _envcheck():
+    k = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
+    return {
+        "key_present": bool(k),
+        "startswith_AIZa": k.startswith("AIza"),
+        "model": os.getenv("GEMINI_MODEL"),
+        "llm_debug": os.getenv("LLM_DEBUG"),
+    }
+
+@app.get("/_llm_diag")
+def _llm_diag():
+    # Minimal, non-sensitive connectivity probe
+    from app.llm_summary import _get_client  # uses your cached builder
+    info = {}
+    try:
+        c = _get_client()
+        info["client_present"] = c is not None
+        if c:
+            r = c.models.generate_content(
+                model=os.getenv("GEMINI_MODEL") or "gemini-2.5-flash",
+                contents="ping",
+            )
+            info["resp_has_text"] = bool((getattr(r, "text", "") or "").strip())
+    except Exception as e:
+        info["error"] = repr(e)
+    return info
+
+app = FastAPI(title="Spot-Scam API", version="0.1.0")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # tighten for prod if needed
+    allow_origins=[
+        "https://scamspot.page",
+        "https://www.scamspot.page",
+        "https://ScamDetector-env.eba-w3dtmyy3.ap-southeast-2.elasticbeanstalk.com",
+        "http://localhost:5173",    # Vite dev
+        "http://localhost:3000",    # Next/create-react-app dev (if you use it)
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-@app.get("/health")
-def health():
-    return {"ok": True}
-
+ 
 # ------------------------
 # Shim for pickled TextPreprocessor
 # ------------------------
