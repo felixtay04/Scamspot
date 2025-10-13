@@ -17,9 +17,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
-# from app.schemas import PredictRequest, PredictResponse, TopWord
-from .schemas import PredictRequest, PredictResponse, TopWord
-from .llm_summary import explain_summary
+from app.schemas import PredictRequest, PredictResponse, TopWord
+from app.llm_summary import explain_summary
 
 # --- Optional: load .env in local/dev. On EB, set env vars in the environment. ---
 try:
@@ -33,65 +32,17 @@ DEBUG = os.getenv("LLM_DEBUG", "0") == "1"
 
 app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
-# Rate limiter
-limiter = Limiter(key_func=get_remote_address)
-app.state.limiter = limiter
-app.add_middleware(SlowAPIMiddleware) 
-
-# CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://scamspot.page",
-        "https://www.scamspot.page",
-        "https://scamspot.pages.dev",  
-        "http://localhost:5173",        
-        "http://localhost:3000",        
-    ],
-    allow_credentials=False,           
-    allow_methods=["POST", "OPTIONS"], 
+    allow_origins=["*"],  # tighten for prod if needed
+    allow_credentials=True,
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.get("/_envcheck")
-def _envcheck():
-    k = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
-    return {
-        "key_present": bool(k),
-        "startswith_AIZa": k.startswith("AIza"),
-        "model": os.getenv("GEMINI_MODEL"),
-        "llm_debug": os.getenv("LLM_DEBUG"),
-    }
-
-@app.get("/_llm_diag")
-def _llm_diag():
-    # Minimal, non-sensitive connectivity probe
-    from app.llm_summary import _get_client  # uses your cached builder
-    info = {}
-    try:
-        c = _get_client()
-        info["client_present"] = c is not None
-        if c:
-            r = c.models.generate_content(
-                model=os.getenv("GEMINI_MODEL") or "gemini-2.5-flash",
-                contents="ping",
-            )
-            info["resp_has_text"] = bool((getattr(r, "text", "") or "").strip())
-    except Exception as e:
-        info["error"] = repr(e)
-    return info
-
-# app.add_middleware(
-#     CORSMiddleware,
-#     allow_origins=["*"],  # tighten for prod if needed
-#     allow_credentials=True,
-#     allow_methods=["*"],
-#     allow_headers=["*"],
-# )
-
-# @app.get("/health")
-# def health():
-#     return {"ok": True}
+@app.get("/health")
+def health():
+    return {"ok": True}
 
 # ------------------------
 # Shim for pickled TextPreprocessor
@@ -181,13 +132,6 @@ def load_models_once():
 # LIME explainer for email classes (build lazily once models are loaded)
 email_explainer = None
 
-@app.on_event("startup")
-def _warm():
-    # Load ML pipelines once at process start
-    try:
-        load_models_once()
-    except Exception as e:
-        print("[startup] model warm failed:", repr(e))
 
 def _get_email_explainer():
     global email_explainer
@@ -249,12 +193,18 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
     top_words: List[Tuple[str, float]] = []
     try:
         explainer = _get_email_explainer()
-        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=50)
+        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=10000)
         top_words = [(word, float(weight)) for word, weight in exp.as_list()[:top_n]]
     except Exception:
         top_words = []
 
     return pred_class, round(confidence, 4), top_words
+
+
+# Rate limiter
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
 
 @app.exception_handler(RateLimitExceeded)
 def rate_limit_handler(request, exc):
@@ -284,7 +234,7 @@ if DEBUG:
 
 
 @app.post("/predict", response_model=PredictResponse)
-@limiter.limit("15/minute", methods=["POST"])
+@limiter.limit("15/minute")
 def predict(request: Request, payload: PredictRequest = Body(...)):
     text = payload.text
     try:
