@@ -16,7 +16,6 @@ from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
-from fastapi.middleware.cors import CORSMiddleware
 
 # from app.schemas import PredictRequest, PredictResponse, TopWord
 from .schemas import PredictRequest, PredictResponse, TopWord
@@ -61,8 +60,6 @@ def _llm_diag():
     except Exception as e:
         info["error"] = repr(e)
     return info
-
-app = FastAPI(title="Spot-Scam API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -229,7 +226,7 @@ def predict_with_pipeline_email(pipeline, class_mapping, message: str, top_n: in
     top_words: List[Tuple[str, float]] = []
     try:
         explainer = _get_email_explainer()
-        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=10000)
+        exp = explainer.explain_instance(message, pipeline.predict_proba, num_features=top_n, num_samples=2000)
         top_words = [(word, float(weight)) for word, weight in exp.as_list()[:top_n]]
     except Exception:
         top_words = []
