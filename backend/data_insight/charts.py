@@ -2,6 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from fastapi.responses import HTMLResponse
 from db import engine
+from sqlalchemy import text
 
 # Disable hover + toolbar in one helper
 def fig_to_html(fig):
@@ -28,7 +29,9 @@ def bar_chart(state: str = "ALL"):
         AND "Complainant_Age" = '65 and over'
     GROUP BY "Scam_Type", "Complainant_Gender";
     """
-    df = pd.read_sql(query, engine, params={"state": state})
+
+    with engine.connect() as conn:
+        df = pd.read_sql(query, conn, params={"state": state})
 
     # Rank scam types by total reports
     top3 = (
@@ -110,7 +113,10 @@ def bar_chart(state: str = "ALL"):
         autosize=True
     )
 
-    return HTMLResponse(content=fig_to_html(fig))
+    html = fig_to_html(fig)
+    del df, fig
+
+    return HTMLResponse(content=html)
 
 
 def pie_chart(state: str = "ALL"):
@@ -121,7 +127,9 @@ def pie_chart(state: str = "ALL"):
         AND "Complainant_Age" = '65 and over'
     GROUP BY "Complainant_Gender";
     """
-    df = pd.read_sql(query, engine, params={"state": state})
+
+    with engine.connect() as conn:
+        df = pd.read_sql(query, conn, params={"state": state})
 
     # Build pie chart
     fig = go.Figure(data=[go.Pie(
@@ -145,7 +153,10 @@ def pie_chart(state: str = "ALL"):
         autosize=True
     )
 
-    return HTMLResponse(content=fig_to_html(fig))
+    html = fig_to_html(fig)
+    del df, fig
+
+    return HTMLResponse(content=html)
 
 
 
@@ -158,7 +169,9 @@ def line_chart(state: str = "ALL"):
     GROUP BY "Year"
     ORDER BY "Year";
     """
-    df = pd.read_sql(query, engine, params={"state": state})
+
+    with engine.connect() as conn:
+        df = pd.read_sql(query, conn, params={"state": state})
 
     # Initial trace (first point)
     fig = go.Figure()
@@ -216,4 +229,7 @@ def line_chart(state: str = "ALL"):
         dragmode=False,
         autosize=True
     )
-    return HTMLResponse(content=fig_to_html(fig))
+
+    html = fig_to_html(fig)
+    del df, fig
+    return HTMLResponse(content=html)

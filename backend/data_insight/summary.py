@@ -1,5 +1,6 @@
 import pandas as pd
 from db import engine
+from sqlalchemy import text
 
 def scam_loss(state: str = "ALL"):
     """
@@ -24,7 +25,9 @@ def scam_loss(state: str = "ALL"):
     ORDER BY "Total_Lost" DESC
     LIMIT 3;
     """
-    df = pd.read_sql(query, engine, params={"state": state})
+
+    with engine.connect() as conn:
+        df = pd.read_sql(query, conn, params={"state": state})
     df["Total_Lost"] = df["Total_Lost"].round(2)
     return df.to_dict(orient="records")
 
@@ -51,6 +54,8 @@ def contact_mode(state: str = "ALL"):
     ORDER BY "Reports" DESC
     LIMIT 3;
     """
-    df = pd.read_sql(query, engine, params={"state": state})
+
+    with engine.connect() as conn:
+        df = pd.read_sql(query, conn, params={"state": state})
     df["Reports"] = df["Reports"].astype(int)
     return df.to_dict(orient="records")
