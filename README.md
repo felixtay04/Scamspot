@@ -1,4 +1,32 @@
 # spot-scam
+# Spot-Scam
+
+ScamSpot: AI-Powered Scam Detection and Education for the Elderly.
+
+This is a group industry project developed for the Monash study unit **FIT5122**. The project aims to raise awareness and provide tools to help elderly users identify and avoid scams.
+
+---
+
+## Project Overview
+
+ScamSpot combines education and AI-driven detection to create an interactive learning experience.
+
+### Key Features
+
+- **Interactive Training Modules**
+  - Scenario-based simulations
+  - Iterative quizzes
+  - Role-playing activities
+
+- **AI-Powered Scam Detection**
+  - Analyze user-input messages (SMS, email, etc.)
+  - Classify whether the message is a scam or not
+  - Integrated with Gemini to generate short explanations for predictions
+
+- **Data Insights**
+  - Visual statistics highlighting scam trends in Australia
+
+---
 
 This template should help get you started developing with Vue 3 in Vite.
 
